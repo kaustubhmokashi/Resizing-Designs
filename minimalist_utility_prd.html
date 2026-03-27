@@ -1,0 +1,214 @@
+# Minimalist Utility
+
+## Product Overview
+
+**The Pitch:** Adapt instantly resizes single designs into dozens of platform-specific formats using AI foreground/background extraction. It eliminates the manual drudgery of versioning creative assets, delivering production-ready JPGs in seconds.
+
+**For:** Social media managers and marketers who need pixel-perfect multi-platform assets without opening complex design software.
+
+**Device:** desktop
+
+**Design Direction:** High-contrast, black-and-white interface with stark 1px structural grid lines. Utilitarian, wireframe-like aesthetic emphasizing pure function and absolute speed.
+
+**Inspired by:** Readymag, the Teenage Engineering OP-1 interface.
+
+---
+
+## Screens
+
+- **The Intake Grid:** Brutalist dropzone and Figma URL parser.
+- **The Dimension Matrix:** Checkbox grid for selecting target platform ratios.
+- **The Worktable:** Draggable preview canvas with AI-separated layer toggles.
+- **The Output Bay:** Batch rendering queue and ZIP/JPG download center.
+
+---
+
+## Key Flows
+
+**Upload to Generate:** From single asset to multi-format preview.
+
+1. User is on The Intake Grid -> sees full-bleed dropzone and URL input.
+2. User clicks URL input -> pastes Figma link -> hits `Enter`.
+3. Interface instantly shifts to The Dimension Matrix -> user selects formats.
+4. User clicks **GENERATE** -> lands on The Worktable with AI-auto-arranged layouts.
+
+---
+
+<details>
+<summary>Design System</summary>
+
+## Color Palette
+
+- **Primary:** `#000000` - Solid black buttons, thick borders, primary actions
+- **Background:** `#FFFFFF` - Pure white canvas
+- **Surface:** `#F4F4F4` - Hover states, inactive toggles
+- **Text:** `#000000` - All typography
+- **Muted:** `#E5E5E5` - 1px structural grid lines, disabled text
+- **Accent:** `#FF3300` - International orange for active states and critical alerts
+
+## Typography
+
+Geometric structure paired with technical monospace for a blueprint-like feel.
+
+- **Headings:** Space Grotesk, 700, 32-48px, uppercase
+- **Body:** Space Grotesk, 400, 16px
+- **Small text:** JetBrains Mono, 400, 12px, uppercase
+- **Buttons:** JetBrains Mono, 700, 14px, tracking 1px, uppercase
+
+**Style notes:** 0px border radius everywhere. Solid 1px `#000000` borders on all interactive elements. Visible grid lines divide the viewport into structural quadrants. No drop shadows; active states use high-contrast color inversion (white text on black background).
+
+## Design Tokens
+
+```css
+:root {
+  --color-primary: #000000;
+  --color-background: #FFFFFF;
+  --color-surface: #F4F4F4;
+  --color-text: #000000;
+  --color-muted: #E5E5E5;
+  --color-accent: #FF3300;
+  --font-heading: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius: 0px;
+  --spacing-base: 8px;
+  --border-thick: 2px solid #000000;
+  --border-thin: 1px solid #E5E5E5;
+}
+```
+
+</details>
+
+---
+
+<details>
+<summary>Screen Specifications</summary>
+
+### The Intake Grid
+
+**Purpose:** Ingest the source file via drag-and-drop or URL.
+
+**Layout:** Split screen vertical. Left 50% for text and URL input. Right 50% for full-height file dropzone.
+
+**Key Elements:**
+- **URL Input:** 64px height, full width of left column, 1px black border, placeholder `PASTE FIGMA URL`.
+- **Dropzone:** Full right hemisphere, crosshair pattern background, giant text `DROP FILE`.
+- **Global Header:** 48px height, spanned across top, logo left, standard nav right.
+
+**States:**
+- **Empty:** High-contrast placeholder text.
+- **Loading:** Infinite horizontal marquee reading `ANALYZING PIXELS` across the screen.
+- **Error:** Accent color `#FF3300` background on input, text `INVALID SOURCE`.
+
+**Components:**
+- **Input Field:** `64px` tall, `#FFFFFF` bg, `#000000` border, JetBrains Mono.
+- **Header:** `48px`, border-bottom 1px `#000000`, fixed top.
+
+**Interactions:**
+- **Hover Dropzone:** Background inverts to `#000000`, text to `#FFFFFF`.
+- **Click URL Input:** Outline thickens to `2px`.
+
+**Responsive:**
+- **Desktop:** 50/50 split vertical.
+- **Tablet:** Stacks vertically, dropzone takes bottom 60%.
+- **Mobile:** Stacks vertically, elements shrink to 48px heights.
+
+### The Dimension Matrix
+
+**Purpose:** Select target output sizes before generation.
+
+**Layout:** 4-column masonry grid of format cards.
+
+**Key Elements:**
+- **Category Headers:** `INSTAGRAM`, `TWITTER`, `LINKEDIN` in 32px Space Grotesk.
+- **Format Toggle:** Rectangular cards with format name and raw dimensions (`1080x1920`).
+- **Action Bar:** Fixed bottom bar, full width black button `GENERATE [N] ASSETS`.
+
+**States:**
+- **Empty:** Generate button disabled, text `SELECT FORMATS`.
+- **Loading:** Skeleton flashes pure black and white.
+
+**Components:**
+- **Format Card:** `200x120px`, 1px border.
+- **Action Button:** `80px` height, full width, `#000000` bg, `#FFFFFF` text.
+
+**Interactions:**
+- **Click Format:** Border becomes `2px #000000`, top-right corner gets a `#FF3300` square indicator.
+- **Hover Action Bar:** Background shifts to `#FF3300`.
+
+**Responsive:**
+- **Desktop:** 4 columns.
+- **Tablet:** 2 columns.
+- **Mobile:** 1 column list.
+
+### The Worktable
+
+**Purpose:** Review AI extraction and adjust layout per format.
+
+**Layout:** 3-pane window. Left 20% (Format List), Middle 60% (Canvas), Right 20% (Layers/Properties).
+
+**Key Elements:**
+- **Format Sidebar:** Vertical list of selected formats. Active format highlighted in black.
+- **Canvas:** Gray `#F4F4F4` background, centered white artboard with 1px black border.
+- **Layers Panel:** AI-separated layers (`FOREGROUND`, `BACKGROUND`, `TEXT`), toggle visibility.
+- **Transform Controls:** X/Y/W/H raw input fields.
+
+**States:**
+- **Empty:** N/A (cannot reach without generating).
+- **Loading:** Canvas shows wireframe outlines until full res image loads.
+
+**Components:**
+- **Layer Item:** `40px` height, checkbox, monospace label.
+- **Canvas Artboard:** Dynamic size, centered, overflow hidden.
+
+**Interactions:**
+- **Click Layer:** Selects element on canvas, reveals transform controls.
+- **Drag Element:** Updates X/Y inputs in real-time. Snap-to-center with red `#FF3300` guides.
+
+**Responsive:**
+- **Desktop:** 3-pane layout.
+- **Tablet:** Right panel collapses into a modal.
+- **Mobile:** Canvas only, swiping left/right changes format.
+
+### The Output Bay
+
+**Purpose:** Final review and download center.
+
+**Layout:** Center-aligned narrow column (max-width 600px) on full grid background.
+
+**Key Elements:**
+- **Status Ledger:** Monospace list of processed files with `[READY]` tags.
+- **Download All:** Massive CTA button.
+- **Format Toggle:** Radio buttons for `JPG 100%`, `JPG 80%`.
+
+**States:**
+- **Loading:** Status ledger prints file names line-by-line simulating a terminal.
+- **Success:** Ledger turns `#FF3300`, button activates.
+
+**Components:**
+- **Ledger Row:** `24px` height, monospace 12px.
+- **Download CTA:** `96px` height, pure black, centered.
+
+**Interactions:**
+- **Click Download:** Button text changes to `ZIPPING...`, triggers browser download.
+
+**Responsive:**
+- **Desktop:** Centered 600px column.
+- **Tablet:** Centered 90% width.
+- **Mobile:** Full width, removes terminal simulation for immediate buttons.
+
+</details>
+
+---
+
+<details>
+<summary>Build Guide</summary>
+
+**Stack:** HTML + Tailwind CSS v3
+
+**Build Order:**
+1. **The Intake Grid** - Establishes the core 1px border grid system and brutalist typography.
+2. **The Dimension Matrix** - Implements the selection logic and high-contrast toggle states.
+3. **The Worktable** - Most complex layout; requires robust flexbox/grid architecture for the 3-pane setup and absolute positioning for the canvas.
+4. **The Output Bay** - Reuses components from previous screens for the terminal-style readout.
+
+</details>

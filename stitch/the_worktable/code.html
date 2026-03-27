@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Adapt - The Worktable</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#f23b0d",
+                        "background-light": "#f8f6f5",
+                        "background-dark": "#221410",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #FFFFFF;
+            color: #000000;
+        }
+        /* Brutalist utility classes */
+        .border-brutal {
+            border: 1px solid #000000;
+        }
+        .border-b-brutal {
+            border-bottom: 1px solid #000000;
+        }
+        .border-r-brutal {
+            border-right: 1px solid #000000;
+        }
+        .border-l-brutal {
+            border-left: 1px solid #000000;
+        }
+        .bg-surface {
+            background-color: #F4F4F4;
+        }
+        /* Custom scrollbar for panels */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFFFFF;
+            border-left: 1px solid #000000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #000000;
+        }
+        ::-webkit-scrollbar-corner {
+            background: #FFFFFF;
+        }
+    </style>
+</head>
+<body class="h-screen w-full flex flex-col overflow-hidden">
+<!-- Header (Custom back-to-main style as per rules for Process screens) -->
+<header class="flex-none h-12 flex items-center justify-between px-4 border-b-brutal bg-white z-10">
+<div class="flex items-center gap-4">
+<button aria-label="Back" class="flex items-center justify-center size-8 border-brutal hover:bg-black hover:text-white transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-lg">arrow_back</span>
+</button>
+<div class="flex items-center gap-2">
+<div class="size-5 text-black">
+<svg fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_6_543)">
+<path d="M42.1739 20.1739L27.8261 5.82609C29.1366 7.13663 28.3989 10.1876 26.2002 13.7654C24.8538 15.9564 22.9595 18.3449 20.6522 20.6522C18.3449 22.9595 15.9564 24.8538 13.7654 26.2002C10.1876 28.3989 7.13663 29.1366 5.82609 27.8261L20.1739 42.1739C21.4845 43.4845 24.5355 42.7467 28.1133 40.548C30.3042 39.2016 32.6927 37.3073 35 35C37.3073 32.6927 39.2016 30.3042 40.548 28.1133C42.7467 24.5355 43.4845 21.4845 42.1739 20.1739Z" fill="currentColor"></path>
+<path clip-rule="evenodd" d="M7.24189 26.4066C7.31369 26.4411 7.64204 26.5637 8.52504 26.3738C9.59462 26.1438 11.0343 25.5311 12.7183 24.4963C14.7583 23.2426 17.0256 21.4503 19.238 19.238C21.4503 17.0256 23.2426 14.7583 24.4963 12.7183C25.5311 11.0343 26.1438 9.59463 26.3738 8.52504C26.5637 7.64204 26.4411 7.31369 26.4066 7.24189C26.345 7.21246 26.143 7.14535 25.6664 7.1918C24.9745 7.25925 23.9954 7.5498 22.7699 8.14278C20.3369 9.32007 17.3369 11.4915 14.4142 14.4142C11.4915 17.3369 9.32007 20.3369 8.14278 22.7699C7.5498 23.9954 7.25925 24.9745 7.1918 25.6664C7.14534 26.143 7.21246 26.345 7.24189 26.4066ZM29.9001 10.7285C29.4519 12.0322 28.7617 13.4172 27.9042 14.8126C26.465 17.1544 24.4686 19.6641 22.0664 22.0664C19.6641 24.4686 17.1544 26.465 14.8126 27.9042C13.4172 28.7617 12.0322 29.4519 10.7285 29.9001L21.5754 40.747C21.6001 40.7606 21.8995 40.931 22.8729 40.7217C23.9424 40.4916 25.3821 39.879 27.0661 38.8441C29.1062 37.5904 31.3734 35.7982 33.5858 33.5858C35.7982 31.3734 37.5904 29.1062 38.8441 27.0661C39.879 25.3821 40.4916 23.9425 40.7216 22.8729C40.931 21.8995 40.7606 21.6001 40.747 21.5754L29.9001 10.7285ZM29.2403 4.41187L43.5881 18.7597C44.9757 20.1473 44.9743 22.1235 44.6322 23.7139C44.2714 25.3919 43.4158 27.2666 42.252 29.1604C40.8128 31.5022 38.8165 34.012 36.4142 36.4142C34.012 38.8165 31.5022 40.8128 29.1604 42.252C27.2666 43.4158 25.3919 44.2714 23.7139 44.6322C22.1235 44.9743 20.1473 44.9757 18.7597 43.5881L4.41187 29.2403C3.29027 28.1187 3.08209 26.5973 3.21067 25.2783C3.34099 23.9415 3.8369 22.4852 4.54214 21.0277C5.96129 18.0948 8.43335 14.7382 11.5858 11.5858C14.7382 8.43335 18.0948 5.9613 21.0277 4.54214C22.4852 3.8369 23.9415 3.34099 25.2783 3.21067C26.5973 3.08209 28.1187 3.29028 29.2403 4.41187Z" fill="currentColor" fill-rule="evenodd"></path>
+</g>
+<defs>
+<clippath id="clip0_6_543"><rect fill="white" height="48" width="48"></rect></clippath>
+</defs>
+</svg>
+</div>
+<h1 class="text-sm font-bold uppercase tracking-wider">The Worktable</h1>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 border-brutal px-2 py-1 h-8">
+<span class="text-xs font-bold uppercase">Zoom</span>
+<span class="text-xs">100%</span>
+<div class="flex gap-1 ml-2">
+<button class="hover:text-primary"><span class="material-symbols-outlined text-sm">remove</span></button>
+<button class="hover:text-primary"><span class="material-symbols-outlined text-sm">add</span></button>
+</div>
+</div>
+<button class="h-8 px-4 bg-primary text-white text-xs font-bold uppercase tracking-wider hover:bg-black transition-colors">
+                Export Assets
+            </button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 flex overflow-hidden">
+<!-- Left Pane: Format Sidebar (20%) -->
+<aside class="w-1/5 min-w-[240px] border-r-brutal bg-white flex flex-col overflow-y-auto">
+<div class="p-3 border-b-brutal bg-surface">
+<h2 class="text-xs font-bold uppercase tracking-widest text-black/60">Formats</h2>
+</div>
+<div class="flex-1 flex flex-col p-2 gap-2">
+<!-- Active Format -->
+<button class="w-full text-left p-3 border-brutal bg-black text-white flex items-center justify-between group">
+<div>
+<div class="text-sm font-bold uppercase">Instagram Post</div>
+<div class="text-xs opacity-70">1080 x 1080</div>
+</div>
+<span class="material-symbols-outlined text-primary opacity-100">check_box</span>
+</button>
+<!-- Inactive Formats -->
+<button class="w-full text-left p-3 border-brutal bg-white hover:bg-surface text-black flex items-center justify-between group transition-colors">
+<div>
+<div class="text-sm font-bold uppercase">Instagram Story</div>
+<div class="text-xs opacity-50">1080 x 1920</div>
+</div>
+<span class="material-symbols-outlined text-black/20 group-hover:text-black/50">check_box_outline_blank</span>
+</button>
+<button class="w-full text-left p-3 border-brutal bg-white hover:bg-surface text-black flex items-center justify-between group transition-colors">
+<div>
+<div class="text-sm font-bold uppercase">Twitter Header</div>
+<div class="text-xs opacity-50">1500 x 500</div>
+</div>
+<span class="material-symbols-outlined text-black/20 group-hover:text-black/50">check_box_outline_blank</span>
+</button>
+<button class="w-full text-left p-3 border-brutal bg-white hover:bg-surface text-black flex items-center justify-between group transition-colors">
+<div>
+<div class="text-sm font-bold uppercase">LinkedIn Post</div>
+<div class="text-xs opacity-50">1200 x 627</div>
+</div>
+<span class="material-symbols-outlined text-black/20 group-hover:text-black/50">check_box_outline_blank</span>
+</button>
+</div>
+</aside>
+<!-- Middle Pane: Canvas (60%) -->
+<section class="flex-1 bg-surface relative overflow-hidden flex items-center justify-center">
+<!-- Structural Grid Lines Background -->
+<div class="absolute inset-0 pointer-events-none" style="background-image: linear-gradient(#e5e5e5 1px, transparent 1px), linear-gradient(90deg, #e5e5e5 1px, transparent 1px); background-size: 100px 100px; opacity: 0.5;"></div>
+<!-- Center Crosshair -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
+<div class="w-full h-px bg-primary absolute"></div>
+<div class="h-full w-px bg-primary absolute"></div>
+</div>
+<!-- Artboard -->
+<div class="relative bg-white border-brutal shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)] transition-transform duration-300 ease-in-out" style="width: 400px; height: 400px;">
+<!-- Artboard Label -->
+<div class="absolute -top-6 left-0 text-[10px] font-bold uppercase tracking-wider text-black/50">
+                    IG_Post_1080x1080
+                </div>
+<!-- Canvas Content Preview -->
+<div class="w-full h-full relative overflow-hidden group">
+<!-- Background Layer -->
+<div class="absolute inset-0 bg-gradient-to-br from-gray-100 to-gray-300"></div>
+<!-- Foreground Layer (Draggable Item) -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border border-dashed border-transparent hover:border-primary cursor-move flex items-center justify-center group-hover:bg-black/5 transition-colors">
+<img alt="Red Nike sneaker floating on white background" class="w-full h-full object-contain drop-shadow-xl pointer-events-none" data-alt="isolated red athletic sneaker floating against minimal background studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBSToTnHXp1NFlQuWSgrrNBayTO_oRrRoEm47MEz6SYEPzzaFzfXRgn7BdNlkYutBttLe2_3qzfjOOKBZ4JUF0_Uxxm7YvieuDAcXn7atlC8oovHkbTb8AjdXoPBOmjEL-ABY-MGBZp6OqTD91C5P-K1oc8zbJPLGRIo8KHgpGGBj-uFtrUfU3WfJmeg69t6f1r1TnLi2NMYEX75EIjmOwJdErJ_qJSclLFOC-psanCw6b-2zxLaB-pboGk9XTrJ6KILStzqn1T4LoP"/>
+<!-- Transform Handles (Visible on hover/active) -->
+<div class="hidden group-hover:block absolute -top-1 -left-1 size-2 bg-white border-brutal"></div>
+<div class="hidden group-hover:block absolute -top-1 -right-1 size-2 bg-white border-brutal"></div>
+<div class="hidden group-hover:block absolute -bottom-1 -left-1 size-2 bg-white border-brutal"></div>
+<div class="hidden group-hover:block absolute -bottom-1 -right-1 size-2 bg-white border-brutal"></div>
+</div>
+<!-- Text Layer -->
+<div class="absolute bottom-8 left-8 border border-dashed border-transparent hover:border-black cursor-move p-2">
+<h3 class="text-3xl font-bold uppercase tracking-tighter mix-blend-difference text-white">New Drop.</h3>
+</div>
+</div>
+</div>
+<!-- Canvas Controls Overlay -->
+<div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+<button class="h-8 px-3 bg-white border-brutal text-xs font-bold uppercase hover:bg-black hover:text-white transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">fit_screen</span> Fit
+                </button>
+<button class="h-8 px-3 bg-white border-brutal text-xs font-bold uppercase hover:bg-black hover:text-white transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">grid_on</span> Grid
+                </button>
+</div>
+</section>
+<!-- Right Pane: Layers & Properties (20%) -->
+<aside class="w-1/5 min-w-[280px] border-l-brutal bg-white flex flex-col overflow-y-auto">
+<!-- Transform Section -->
+<div class="p-4 border-b-brutal">
+<h2 class="text-xs font-bold uppercase tracking-widest text-black/60 mb-4 flex items-center justify-between">
+                    Transform
+                    <span class="material-symbols-outlined text-[14px]">tune</span>
+</h2>
+<div class="grid grid-cols-2 gap-3">
+<div class="flex items-center">
+<label class="w-6 text-xs font-bold text-black/50">X</label>
+<input class="w-full h-8 border-brutal px-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary rounded-none" type="text" value="0"/>
+</div>
+<div class="flex items-center">
+<label class="w-6 text-xs font-bold text-black/50">Y</label>
+<input class="w-full h-8 border-brutal px-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary rounded-none" type="text" value="0"/>
+</div>
+<div class="flex items-center">
+<label class="w-6 text-xs font-bold text-black/50">W</label>
+<input class="w-full h-8 border-brutal px-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary rounded-none" type="text" value="1080"/>
+</div>
+<div class="flex items-center">
+<label class="w-6 text-xs font-bold text-black/50">H</label>
+<input class="w-full h-8 border-brutal px-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary rounded-none" type="text" value="1080"/>
+</div>
+</div>
+</div>
+<!-- Layers Section -->
+<div class="flex-1 flex flex-col">
+<div class="p-3 border-b-brutal bg-surface flex justify-between items-center">
+<h2 class="text-xs font-bold uppercase tracking-widest text-black/60">Layers</h2>
+<button class="text-[10px] font-bold uppercase hover:text-primary">Auto-Layout</button>
+</div>
+<div class="p-2 space-y-1">
+<!-- Layer Item Active -->
+<div class="flex items-center gap-2 p-2 border-brutal bg-black text-white group cursor-pointer">
+<button class="hover:text-primary">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<div class="flex-1 flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">image</span>
+<span class="text-xs font-bold uppercase tracking-wider">Foreground</span>
+</div>
+<span class="material-symbols-outlined text-[16px] cursor-grab">drag_indicator</span>
+</div>
+<!-- Layer Item Inactive -->
+<div class="flex items-center gap-2 p-2 border border-transparent hover:border-brutal bg-white text-black group cursor-pointer transition-all">
+<button class="text-black/40 hover:text-black">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<div class="flex-1 flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-black/60">title</span>
+<span class="text-xs font-bold uppercase tracking-wider">Text_Title</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-black/20 group-hover:text-black/60 cursor-grab">drag_indicator</span>
+</div>
+<!-- Layer Item Locked/Background -->
+<div class="flex items-center gap-2 p-2 border border-transparent hover:border-brutal bg-white text-black group cursor-pointer transition-all">
+<button class="text-black/40 hover:text-black">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<div class="flex-1 flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-black/60">wallpaper</span>
+<span class="text-xs font-bold uppercase tracking-wider">Background</span>
+</div>
+<button class="text-black/40 hover:text-black">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Action Area -->
+<div class="p-4 border-t-brutal bg-surface mt-auto">
+<button class="w-full h-10 border-brutal bg-white hover:bg-black hover:text-white text-sm font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">magic_button</span>
+                    Apply to All
+                </button>
+</div>
+</aside>
+</main>
+</body></html>

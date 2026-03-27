@@ -1,0 +1,92 @@
+{
+  "analyzeResponse": {
+    "assetId": "asset_123",
+    "source": {
+      "width": 1600,
+      "height": 900
+    },
+    "background": {
+      "imageUrl": "/generated/asset_123/background.png"
+    },
+    "layers": [
+      {
+        "id": "layer_subject_1",
+        "type": "photo",
+        "label": "main_subject",
+        "bbox": {
+          "x": 420,
+          "y": 210,
+          "w": 530,
+          "h": 380
+        },
+        "zIndex": 2,
+        "imageUrl": "/generated/asset_123/layer_subject_1.png"
+      },
+      {
+        "id": "layer_text_1",
+        "type": "text",
+        "label": "headline",
+        "bbox": {
+          "x": 160,
+          "y": 640,
+          "w": 700,
+          "h": 150
+        },
+        "zIndex": 3,
+        "imageUrl": "/generated/asset_123/layer_text_1.png",
+        "editableText": "NEW DROP."
+      }
+    ]
+  },
+  "layoutsRequest": {
+    "assetId": "asset_123",
+    "targets": [
+      {
+        "id": "ig-story",
+        "width": 1080,
+        "height": 1920
+      },
+      {
+        "id": "ig-square",
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "id": "x-header",
+        "width": 1500,
+        "height": 500
+      }
+    ]
+  },
+  "layoutsResponse": {
+    "layouts": [
+      {
+        "targetId": "ig-story",
+        "background": {
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "w": 1080,
+            "h": 1920
+          }
+        },
+        "layers": [
+          {
+            "id": "layer_subject_1",
+            "x": 120,
+            "y": 540,
+            "w": 840,
+            "h": 620
+          },
+          {
+            "id": "layer_text_1",
+            "x": 96,
+            "y": 1240,
+            "w": 700,
+            "h": 220
+          }
+        ]
+      }
+    ]
+  }
+}

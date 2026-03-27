@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Adapt - The Intake Grid</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&amp;family=Space+Grotesk:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#f23b0d",
+                        "background-light": "#f8f6f5",
+                        "background-dark": "#221410",
+                        "muted": "#E5E5E5",
+                        "surface": "#F4F4F4"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    animation: {
+                        'marquee': 'marquee 10s linear infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(100%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        }
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #FFFFFF;
+            color: #000000;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .bg-crosshair {
+            background-image: radial-gradient(#E5E5E5 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        /* Hide scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="h-screen w-full flex flex-col overflow-hidden selection:bg-primary selection:text-white">
+<!-- Global Header -->
+<header class="h-12 border-b border-black flex items-center justify-between px-6 shrink-0 bg-white z-10 relative">
+<div class="flex items-center gap-3">
+<div class="size-5 flex items-center justify-center">
+<svg class="w-full h-full text-black" fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" fill="currentColor"></path>
+</svg>
+</div>
+<h1 class="text-lg font-bold uppercase tracking-tight">Adapt</h1>
+</div>
+<nav class="flex items-center gap-8">
+<a class="text-sm font-bold uppercase hover:text-primary transition-colors" href="#">Documentation</a>
+<a class="text-sm font-bold uppercase hover:text-primary transition-colors" href="#">Support</a>
+</nav>
+</header>
+<!-- Loading State Marquee (Hidden by default, can be toggled via JS in a real app) -->
+<!-- To see it, add 'flex' and remove 'hidden' -->
+<div class="hidden absolute top-12 left-0 w-full h-12 bg-primary text-white items-center overflow-hidden z-20 border-b border-black" id="loading-marquee">
+<div class="whitespace-nowrap animate-marquee font-mono text-sm font-bold tracking-widest uppercase flex gap-16">
+<span>ANALYZING PIXELS</span>
+<span>ANALYZING PIXELS</span>
+<span>ANALYZING PIXELS</span>
+<span>ANALYZING PIXELS</span>
+<span>ANALYZING PIXELS</span>
+<span>ANALYZING PIXELS</span>
+<span>ANALYZING PIXELS</span>
+<span>ANALYZING PIXELS</span>
+</div>
+</div>
+<!-- Main Content Grid -->
+<main class="flex flex-1 flex-col md:flex-row w-full h-[calc(100vh-48px)]">
+<!-- Left Hemisphere: URL Input -->
+<section class="w-full md:w-1/2 h-1/2 md:h-full border-b md:border-b-0 md:border-r border-black flex flex-col justify-center px-8 lg:px-16 bg-white relative">
+<div class="absolute top-4 left-4 font-mono text-xs text-black/50 uppercase tracking-widest">
+                01 // Source
+            </div>
+<div class="w-full max-w-md mx-auto flex flex-col gap-4">
+<label class="font-bold text-2xl lg:text-4xl uppercase tracking-tighter" for="image-url">Import Image</label>
+<p class="font-mono text-sm text-black/70 mb-4">Upload an image to auto-extract layers and generate multi-format assets instantly.</p>
+<div class="relative group">
+<input class="w-full h-16 px-6 font-mono text-sm bg-white border border-black rounded text-black placeholder:text-black/30 focus:outline-none focus:border-primary focus:border-2 focus:ring-0 transition-all duration-200" id="image-url" placeholder="PASTE IMAGE URL" type="url"/>
+<div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-focus-within:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-primary" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+<div class="flex items-center gap-2 mt-2">
+<span class="material-symbols-outlined text-black/40 text-sm" data-icon="lock">lock</span>
+<span class="font-mono text-[10px] text-black/40 uppercase tracking-wider">Secure connection // Read-only access</span>
+</div>
+</div>
+</section>
+<!-- Right Hemisphere: Dropzone -->
+<section class="w-full md:w-1/2 h-1/2 md:h-full bg-crosshair relative group cursor-pointer transition-colors duration-300 hover:bg-primary border-l border-transparent md:-ml-[1px]">
+<div class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center pointer-events-none">
+<span class="material-symbols-outlined text-6xl mb-6 text-black group-hover:text-white transition-colors duration-300" data-icon="upload_file">upload_file</span>
+<h2 class="text-5xl lg:text-7xl font-bold uppercase tracking-tighter text-black group-hover:text-white transition-colors duration-300 mix-blend-difference">Drop Image</h2>
+<p class="font-mono text-sm mt-6 text-black group-hover:text-white transition-colors duration-300">Supports JPG, PNG, WEBP</p>
+</div>
+<!-- Corner Accents -->
+<div class="absolute top-4 right-4 font-mono text-xs text-black group-hover:text-white transition-colors uppercase tracking-widest">
+                02 // Local
+            </div>
+<div class="absolute bottom-4 left-4 w-4 h-4 border-l-2 border-b-2 border-black group-hover:border-white transition-colors"></div>
+<div class="absolute bottom-4 right-4 w-4 h-4 border-r-2 border-b-2 border-black group-hover:border-white transition-colors"></div>
+<div class="absolute top-4 left-4 w-4 h-4 border-l-2 border-t-2 border-black group-hover:border-white transition-colors opacity-0 md:opacity-100"></div>
+</section>
+</main>
+<!-- Structural Grid Overlay (Decorative) -->
+<div class="fixed inset-0 pointer-events-none z-50 flex justify-center opacity-10 hidden md:flex">
+<div class="w-full max-w-7xl h-full border-x border-black"></div>
+</div>
+</body></html>

@@ -1,0 +1,2973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adapt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --color-primary: #000000;
+      --color-background: #ffffff;
+      --color-surface: #f4f4f4;
+      --color-text: #000000;
+      --color-muted: #e5e5e5;
+      --color-accent: #ff3300;
+      --color-success: #1f9d55;
+      --font-heading: "Space Grotesk", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+      --border-thick: 2px solid #000000;
+      --border-thin: 1px solid #000000;
+      --spacing: 8px;
+      --header-height: 48px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        linear-gradient(to right, var(--color-muted) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--color-muted) 1px, transparent 1px);
+      background-size: 56px 56px;
+      color: var(--color-text);
+      font-family: var(--font-heading);
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 0;
+      background: none;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-shell[data-view="worktable"] .topbar,
+    .app-shell[data-view="worktable"] .status-strip {
+      display: none;
+    }
+
+    .topbar {
+      height: var(--header-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: var(--border-thin);
+      background: rgba(255, 255, 255, 0.96);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-mark {
+      width: 18px;
+      height: 18px;
+      background: var(--color-primary);
+      position: relative;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      right: -6px;
+      bottom: -6px;
+      width: 12px;
+      height: 12px;
+      border: var(--border-thin);
+      background: var(--color-background);
+    }
+
+    .topbar-nav {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .nav-chip {
+      height: 32px;
+      padding: 0 12px;
+      border: var(--border-thin);
+      display: inline-flex;
+      align-items: center;
+      background: var(--color-background);
+    }
+
+    .nav-chip.is-active {
+      background: var(--color-primary);
+      color: var(--color-background);
+    }
+
+    .status-strip {
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      border-bottom: var(--border-thin);
+      background: var(--color-background);
+      overflow: hidden;
+    }
+
+    .ticker {
+      display: none;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      animation: ticker 14s linear infinite;
+      padding-left: 100%;
+    }
+
+    .ticker.is-visible {
+      display: inline-block;
+    }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-100%); }
+    }
+
+    .view {
+      display: none;
+      min-height: calc(100vh - 88px);
+    }
+
+    .view.is-active {
+      display: flex;
+    }
+
+    .panel-label {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      opacity: 0.55;
+    }
+
+    .intake {
+      flex: 1;
+      flex-direction: row;
+      background: var(--color-background);
+    }
+
+    .intake-copy,
+    .intake-dropzone {
+      width: 50%;
+      min-height: calc(100vh - 88px);
+      position: relative;
+      padding: 72px 48px 48px;
+    }
+
+    .intake-copy {
+      border-right: var(--border-thin);
+      display: flex;
+      align-items: center;
+    }
+
+    .copy-stack {
+      max-width: 560px;
+      width: 100%;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.28em;
+      margin: 0 0 20px;
+    }
+
+    .headline {
+      margin: 0 0 20px;
+      font-size: clamp(40px, 7vw, 76px);
+      line-height: 0.92;
+      letter-spacing: -0.08em;
+      text-transform: uppercase;
+    }
+
+    .subcopy {
+      max-width: 40ch;
+      margin: 0 0 28px;
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .input-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 64px;
+      padding: 0 20px;
+      border: var(--border-thin);
+      background: var(--color-background);
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border: var(--border-thick);
+      padding: 0 19px;
+    }
+
+    .source-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .source-actions.is-hidden {
+      display: none;
+    }
+
+    .ghost-note {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.65;
+    }
+
+    .loading-card {
+      min-height: 64px;
+      border: var(--border-thin);
+      background: var(--color-background);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 18px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .loading-card.is-visible {
+      display: flex;
+    }
+
+    .loading-dots {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .loading-dots span {
+      width: 6px;
+      height: 6px;
+      background: var(--color-primary);
+      animation: pulse 1s infinite ease-in-out;
+    }
+
+    .loading-dots span:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .loading-dots span:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    @keyframes pulse {
+      0%, 80%, 100% { opacity: 0.25; transform: scale(1); }
+      40% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .button {
+      min-height: 48px;
+      padding: 0 18px;
+      border: var(--border-thin);
+      background: var(--color-background);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .button:hover:not(:disabled) {
+      background: var(--color-primary);
+      color: var(--color-background);
+    }
+
+    .button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .button.primary {
+      background: var(--color-primary);
+      color: var(--color-background);
+    }
+
+    .button.primary:hover:not(:disabled) {
+      background: var(--color-accent);
+      color: var(--color-background);
+    }
+
+    .intake-dropzone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background-image:
+        radial-gradient(circle at center, var(--color-muted) 1px, transparent 1px);
+      background-size: 18px 18px;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .intake-dropzone:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: -2px;
+    }
+
+    .intake-dropzone.is-dragover,
+    .intake-dropzone:hover {
+      background-color: var(--color-primary);
+      color: var(--color-background);
+    }
+
+    .drop-content {
+      pointer-events: none;
+    }
+
+    .drop-title {
+      margin: 0;
+      font-size: clamp(44px, 8vw, 104px);
+      line-height: 0.9;
+      letter-spacing: -0.08em;
+      text-transform: uppercase;
+    }
+
+    .drop-meta {
+      margin-top: 18px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .matrix {
+      flex: 1;
+      flex-direction: column;
+      padding: 18px 18px 120px;
+    }
+
+    .matrix-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .matrix-tool {
+      min-height: 34px;
+      padding: 0 12px;
+      border: var(--border-thin);
+      background: rgba(255, 255, 255, 0.92);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .matrix-tool:hover {
+      background: var(--color-primary);
+      color: var(--color-background);
+    }
+
+    .matrix-grid {
+      display: grid;
+      gap: 34px;
+      grid-template-columns: 1fr;
+    }
+
+    .category {
+      display: grid;
+      gap: 18px;
+    }
+
+    .category-title {
+      margin: 0;
+      font-size: clamp(34px, 4vw, 42px);
+      text-transform: uppercase;
+      letter-spacing: -0.05em;
+      border-bottom: var(--border-thin);
+      padding-bottom: 12px;
+    }
+
+    .category-cards {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .format-card {
+      position: relative;
+      min-height: 118px;
+      padding: 16px 16px 14px;
+      border: var(--border-thin);
+      background: rgba(255, 255, 255, 0.92);
+      text-align: left;
+      display: grid;
+      grid-template-rows: 1fr auto;
+    }
+
+    .format-card:hover {
+      background: var(--color-surface);
+    }
+
+    .format-card.is-selected {
+      border: var(--border-thick);
+      padding: 15px;
+    }
+
+    .format-card.is-selected::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 14px;
+      height: 14px;
+      background: var(--color-accent);
+    }
+
+    .format-name {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .format-size {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      opacity: 0.6;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .format-check {
+      display: inline-flex;
+      justify-self: end;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--color-muted);
+      background: var(--color-background);
+      color: var(--color-background);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .format-card.is-selected .format-check {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: var(--color-background);
+    }
+
+    .matrix-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 92px;
+      border-top: var(--border-thin);
+      background: rgba(255, 255, 255, 0.98);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 28px;
+      z-index: 15;
+    }
+
+    .matrix-bar .button {
+      width: min(1280px, 100%);
+      min-height: 60px;
+      font-size: 16px;
+      letter-spacing: 0.18em;
+    }
+
+    .worktable {
+      flex: 1;
+      min-height: 100vh;
+      background: var(--color-background);
+      flex-direction: column;
+    }
+
+    .worktable-topbar {
+      height: 36px;
+      border-bottom: var(--border-thin);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      background: var(--color-background);
+    }
+
+    .worktable-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .worktable-back {
+      width: 28px;
+      height: 28px;
+      border: var(--border-thin);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-background);
+    }
+
+    .worktable-back:hover {
+      background: var(--color-primary);
+      color: var(--color-background);
+    }
+
+    .worktable-badge {
+      width: 8px;
+      height: 8px;
+      background: var(--color-primary);
+      transform: rotate(45deg);
+    }
+
+    .worktable-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .zoom-bar {
+      min-height: 26px;
+      padding: 0 10px;
+      border: var(--border-thin);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .zoom-button {
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .zoom-button:hover {
+      color: var(--color-accent);
+    }
+
+    .worktable-export {
+      min-height: 28px;
+      padding: 0 14px;
+      background: var(--color-accent);
+      color: var(--color-background);
+      border: var(--border-thin);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .worktable-export:hover {
+      background: var(--color-primary);
+    }
+
+    .worktable-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    .sidebar,
+    .inspector {
+      width: 192px;
+      min-width: 192px;
+      display: flex;
+      flex-direction: column;
+      background: var(--color-background);
+    }
+
+    .sidebar {
+      border-right: var(--border-thin);
+    }
+
+    .inspector {
+      border-left: var(--border-thin);
+    }
+
+    .canvas-stage {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: #fafafa;
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .canvas-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to right, var(--color-muted) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--color-muted) 1px, transparent 1px);
+      background-size: 58px 58px;
+      opacity: var(--grid-opacity, 0.8);
+    }
+
+    .guide-line {
+      position: absolute;
+      background: var(--color-accent);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .guide-line.horizontal {
+      width: 100%;
+      height: 1px;
+      top: 50%;
+      left: 0;
+    }
+
+    .guide-line.vertical {
+      height: 100%;
+      width: 1px;
+      left: 50%;
+      top: 0;
+    }
+
+    .guide-line.is-visible {
+      opacity: 1;
+    }
+
+    .panel-head {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      border-bottom: var(--border-thin);
+      background: var(--color-background);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .panel-scroll {
+      overflow: auto;
+      padding: 8px 6px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .format-item {
+      padding: 10px 10px 9px;
+      border: var(--border-thin);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+      background: var(--color-background);
+    }
+
+    .format-item.is-active {
+      background: var(--color-primary);
+      color: var(--color-background);
+    }
+
+    .format-item strong,
+    .format-item span {
+      display: block;
+    }
+
+    .format-item strong {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+
+    .format-item span {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.72;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .artboard-wrap {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+    }
+
+    .artboard-caption {
+      font-family: var(--font-mono);
+      width: 100%;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.6;
+    }
+
+    .artboard {
+      position: relative;
+      border: var(--border-thin);
+      background: #d9dde1;
+      overflow: hidden;
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.12);
+      touch-action: none;
+    }
+
+    .artboard-layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    #layerHost {
+      pointer-events: none;
+    }
+
+    .bg-layer {
+      overflow: hidden;
+    }
+
+    .bg-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(24px) saturate(0.8) brightness(0.92);
+      transform: scale(1.2);
+      opacity: 0.38;
+    }
+
+    .bg-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(0, 0, 0, 0.04));
+    }
+
+    .foreground-layer {
+      position: absolute;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      pointer-events: auto;
+    }
+
+    .foreground-layer.is-dragging {
+      cursor: grabbing;
+    }
+
+    .foreground-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.16));
+      pointer-events: none;
+    }
+
+    .text-layer {
+      position: absolute;
+      min-width: 120px;
+      display: block;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -0.08em;
+      text-transform: uppercase;
+      color: #202020;
+      text-shadow: none;
+      max-width: none;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      pointer-events: auto;
+    }
+
+    .shape-layer {
+      position: absolute;
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0)),
+        linear-gradient(180deg, rgba(255, 51, 0, 0.65), rgba(255, 51, 0, 0.32));
+      mix-blend-mode: multiply;
+    }
+
+    .shape-layer.is-dragging {
+      cursor: grabbing;
+    }
+
+    .full-image-layer {
+      position: absolute;
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    .full-image-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0.94;
+    }
+
+    .full-image-layer.is-dragging {
+      cursor: grabbing;
+    }
+
+    .selection-box {
+      position: absolute;
+      border: 1px dashed var(--color-accent);
+      pointer-events: none;
+      display: none;
+      z-index: 50;
+    }
+
+    .selection-box.is-visible {
+      display: block;
+    }
+
+    .text-layer.is-dragging {
+      cursor: grabbing;
+    }
+
+    .canvas-tools {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      z-index: 2;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+    }
+
+    .mini-button {
+      min-height: 26px;
+      padding: 0 12px;
+      border: var(--border-thin);
+      background: var(--color-background);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .mini-button:hover {
+      background: var(--color-primary);
+      color: var(--color-background);
+    }
+
+    .mini-button.is-accent {
+      position: absolute;
+      right: 12px;
+      bottom: 18px;
+    }
+
+    .control-block {
+      border-bottom: var(--border-thin);
+      padding: 10px 8px 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .control-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      opacity: 0.65;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+    }
+
+    .control-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .control-field label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.6;
+    }
+
+    .control-field input,
+    .control-field textarea,
+    .select-input {
+      min-height: 26px;
+      width: 100%;
+      border: var(--border-thin);
+      background: var(--color-background);
+      padding: 6px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .control-field textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .layer-row {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 8px;
+      background: var(--color-background);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .layer-row.is-active {
+      background: var(--color-primary);
+      color: var(--color-background);
+    }
+
+    .layer-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--color-accent);
+    }
+
+    #layerList {
+      display: grid;
+      gap: 2px;
+    }
+
+    .layer-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .layer-dot {
+      width: 12px;
+      height: 12px;
+      border: var(--border-thin);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      line-height: 1;
+    }
+
+    .output {
+      flex: 1;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .output-card {
+      width: min(760px, 100%);
+      border: var(--border-thin);
+      background: var(--color-background);
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 1);
+      display: grid;
+    }
+
+    .output-head,
+    .output-section {
+      padding: 20px 24px;
+      border-bottom: var(--border-thin);
+    }
+
+    .output-section:last-child {
+      border-bottom: none;
+    }
+
+    .output-title {
+      margin: 0;
+      font-size: clamp(32px, 4vw, 48px);
+      text-transform: uppercase;
+      letter-spacing: -0.08em;
+    }
+
+    .ledger {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .ledger li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      min-height: 28px;
+      border-bottom: 1px solid var(--color-muted);
+      padding-bottom: 10px;
+    }
+
+    .ledger-entry {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .download-mini {
+      min-width: 32px;
+      height: 32px;
+      border: var(--border-thin);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-background);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .download-mini:hover {
+      background: var(--color-primary);
+      color: var(--color-background);
+    }
+
+    .ledger li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .ready {
+      color: var(--color-accent);
+      font-weight: 700;
+    }
+
+    .quality-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .quality-options {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .quality-options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .download-cta {
+      width: 100%;
+      min-height: 94px;
+      border: var(--border-thick);
+      background: var(--color-primary);
+      color: var(--color-background);
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+    }
+
+    .download-cta:hover:not(:disabled) {
+      background: var(--color-accent);
+    }
+
+    .helper-line {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      opacity: 0.6;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .operation-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 24px;
+    }
+
+    .operation-overlay.is-visible {
+      display: flex;
+    }
+
+    .operation-card {
+      width: min(520px, 100%);
+      border: var(--border-thin);
+      background: var(--color-background);
+      padding: 24px;
+      display: grid;
+      gap: 14px;
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .operation-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .operation-close {
+      min-width: 34px;
+      height: 34px;
+      border: var(--border-thin);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-background);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .operation-close:hover {
+      background: var(--color-primary);
+      color: var(--color-background);
+    }
+
+    .operation-title {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 0.92;
+      letter-spacing: -0.08em;
+      text-transform: uppercase;
+    }
+
+    .operation-copy {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.5;
+      max-width: 34ch;
+    }
+
+    .operation-meter {
+      height: 14px;
+      border: var(--border-thin);
+      background:
+        linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary) 55%, transparent 55%, transparent 100%);
+      background-size: 180% 100%;
+      animation: loaderSweep 1.6s linear infinite;
+    }
+
+    .operation-log {
+      border: var(--border-thin);
+      min-height: 140px;
+      max-height: 220px;
+      overflow: auto;
+      padding: 12px 14px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      background: var(--color-background);
+    }
+
+    .operation-log.is-collapsed {
+      display: none;
+    }
+
+    .operation-log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .operation-log-row strong {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .operation-log-status {
+      opacity: 0.55;
+    }
+
+    .operation-log-status.is-ready {
+      opacity: 1;
+      color: var(--color-accent);
+    }
+
+    .operation-log-status.is-error {
+      opacity: 1;
+      color: var(--color-accent);
+    }
+
+    .operation-log-toggle {
+      border: var(--border-thin);
+      min-height: 34px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--color-background);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .operation-log-toggle:hover {
+      background: var(--color-surface);
+    }
+
+    @keyframes loaderSweep {
+      from { background-position: 100% 0; }
+      to { background-position: -100% 0; }
+    }
+
+    @media (max-width: 1100px) {
+      .category-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .sidebar,
+      .inspector {
+        width: 200px;
+        min-width: 180px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .view {
+        min-height: auto;
+      }
+
+      .intake {
+        flex-direction: column;
+      }
+
+      .intake-copy,
+      .intake-dropzone {
+        width: 100%;
+        min-height: 50vh;
+      }
+
+      .worktable {
+        flex-direction: column;
+      }
+
+      .worktable-topbar {
+        height: auto;
+        padding: 8px;
+        gap: 8px;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .worktable-body {
+        flex-direction: column;
+      }
+
+      .sidebar,
+      .inspector {
+        width: 100%;
+        min-width: 0;
+        border-left: none;
+        border-right: none;
+      }
+
+      .sidebar {
+        border-bottom: var(--border-thin);
+      }
+
+      .inspector {
+        border-top: var(--border-thin);
+      }
+
+      .canvas-stage {
+        min-height: 60vh;
+      }
+
+      .mini-button.is-accent {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        height: auto;
+        min-height: 48px;
+        padding: 10px 12px;
+        gap: 10px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .status-strip {
+        min-height: 32px;
+      }
+
+      .view {
+        min-height: calc(100vh - 112px);
+      }
+
+      .intake-copy,
+      .intake-dropzone {
+        padding: 56px 20px 20px;
+      }
+
+      .headline {
+        font-size: 44px;
+      }
+
+      .matrix {
+        padding: 20px 20px 112px;
+      }
+
+      .matrix-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .category-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .output {
+        padding: 18px;
+      }
+
+      .output-head,
+      .output-section {
+        padding: 18px;
+      }
+
+      .download-cta {
+        min-height: 80px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <span>Adapt</span>
+      </div>
+    </header>
+
+    <div class="status-strip">
+      <div class="ticker" id="ticker">Analyzing Pixels / Reframing Layout / Rendering JPGs / Analyzing Pixels / Reframing Layout / Rendering JPGs</div>
+    </div>
+
+    <main>
+      <section class="view intake is-active" data-view="intake">
+        <div class="intake-copy">
+          <div class="panel-label">01 // Source</div>
+          <div class="copy-stack">
+            <p class="eyebrow">Instant Asset Versioning</p>
+            <h1 class="headline">Make One Design Fit Everywhere.</h1>
+            <p class="subcopy">
+              Drop a single source image, then choose exactly which platform sizes need to be generated before fine-tuning the layouts.
+            </p>
+
+            <div class="input-stack">
+              <input class="text-input" id="urlInput" type="url" placeholder="Paste image url" />
+              <div class="source-actions" id="sourceActions">
+                <button class="button" id="loadUrlButton" type="button">Load From URL</button>
+                <label class="button" for="fileInput">Choose Local File</label>
+              </div>
+              <div class="loading-card" id="intakeLoadingCard">
+                <span id="intakeLoadingLabel">Analyzing Upload</span>
+                <span class="loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              </div>
+              <input class="hidden" id="fileInput" type="file" accept="image/*" />
+              <div class="ghost-note" id="sourceStatus">No source loaded.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="intake-dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose local file">
+          <div class="panel-label">02 // Local</div>
+          <div class="drop-content">
+            <p class="drop-title">Drop File</p>
+            <p class="drop-meta">JPG / PNG / WEBP / Drag and release</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="view matrix" data-view="matrix">
+        <div class="matrix-toolbar">
+          <button class="matrix-tool" id="selectAllButton" type="button">Select All</button>
+          <button class="matrix-tool" id="deselectAllButton" type="button">Deselect All</button>
+        </div>
+        <div class="matrix-grid" id="matrixGrid"></div>
+        <div class="matrix-bar">
+          <button class="button primary" id="generateButton" type="button" disabled>Select Formats</button>
+        </div>
+      </section>
+
+      <section class="view worktable" data-view="worktable">
+        <div class="worktable-topbar">
+          <div class="worktable-title">
+            <button class="worktable-back" id="backToMatrixButton" type="button" aria-label="Back to matrix">&#8592;</button>
+            <span class="worktable-badge" aria-hidden="true"></span>
+            <span>The Worktable</span>
+          </div>
+          <div class="worktable-actions">
+            <div class="zoom-bar">
+              <span>Zoom</span>
+              <span id="zoomValue">100%</span>
+              <button class="zoom-button" id="zoomOutButton" type="button" aria-label="Zoom out">-</button>
+              <button class="zoom-button" id="zoomInButton" type="button" aria-label="Zoom in">+</button>
+            </div>
+            <button class="worktable-export" id="finishButton" type="button">Export Assets</button>
+          </div>
+        </div>
+
+        <div class="worktable-body">
+          <aside class="sidebar">
+            <div class="panel-head">
+              <span>Formats</span>
+              <span id="formatCount">0 Active</span>
+            </div>
+            <div class="panel-scroll" id="formatList"></div>
+          </aside>
+
+          <section class="canvas-stage">
+            <div class="guide-line horizontal" id="guideH"></div>
+            <div class="guide-line vertical" id="guideV"></div>
+            <div class="artboard-wrap">
+              <div class="artboard-caption" id="artboardCaption">No format selected</div>
+              <div class="artboard" id="artboard">
+                <div class="artboard-layer bg-layer" id="backgroundLayer">
+                  <img id="backgroundImage" alt="" />
+                  <div class="bg-overlay"></div>
+                </div>
+                <div class="artboard-layer" id="layerHost"></div>
+                <div class="selection-box" id="selectionBox"></div>
+              </div>
+            </div>
+            <div class="canvas-tools">
+              <button class="mini-button" id="fitButton" type="button">Fit</button>
+              <button class="mini-button" id="gridButton" type="button">Grid</button>
+            </div>
+            <button class="mini-button is-accent" id="applyAllButton" type="button">Apply To All</button>
+          </section>
+
+          <aside class="inspector">
+            <div class="control-block">
+              <h2 class="control-title">Transform</h2>
+              <div class="control-grid">
+                <div class="control-field">
+                  <label for="controlX">X</label>
+                  <input id="controlX" type="number" step="1" />
+                </div>
+                <div class="control-field">
+                  <label for="controlY">Y</label>
+                  <input id="controlY" type="number" step="1" />
+                </div>
+                <div class="control-field">
+                  <label for="controlW">W</label>
+                  <input id="controlW" type="number" step="1" />
+                </div>
+                <div class="control-field">
+                  <label for="controlH">H</label>
+                  <input id="controlH" type="number" step="1" />
+                </div>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="panel-head" style="margin: -10px -8px 0; border-top: var(--border-thin); border-bottom: var(--border-thin);">
+                <span>Layers</span>
+                <span>Auto-Layout</span>
+              </div>
+              <div class="layer-row" id="bgRow" role="button" tabindex="0">
+                <span class="layer-meta"><span class="layer-dot">&#9638;</span><span>Background</span></span>
+                <input id="toggleBackground" type="checkbox" checked />
+              </div>
+              <div id="layerList"></div>
+            </div>
+
+            <div class="control-block">
+              <h2 class="control-title">Selected Layer</h2>
+              <div class="control-field">
+                <label for="headlineInput">Headline</label>
+                <textarea id="headlineInput">New Drop.</textarea>
+              </div>
+              <div class="control-grid">
+                <div class="control-field">
+                  <label for="fontSizeInput">Font Size</label>
+                  <input id="fontSizeInput" type="number" min="18" max="240" step="1" />
+                </div>
+                <div class="control-field">
+                  <label for="qualitySelect">Export</label>
+                  <select class="select-input" id="qualitySelect">
+                    <option value="0.92">JPG 100%</option>
+                    <option value="0.8">JPG 80%</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view output" data-view="output">
+        <div class="output-card">
+          <div class="output-head">
+            <p class="eyebrow">Batch Render Complete</p>
+            <h2 class="output-title">Output Bay</h2>
+            <p class="helper-line" id="outputSummary">0 renders ready.</p>
+          </div>
+
+          <div class="output-section">
+            <div class="helper-line" style="margin-bottom: 14px;">Processing Log</div>
+            <ul class="ledger" id="ledger"></ul>
+          </div>
+
+          <div class="output-section">
+            <div class="quality-row">
+              <div class="quality-options">
+                <label><input type="radio" name="outputQuality" value="0.92" checked /> JPG 100%</label>
+                <label><input type="radio" name="outputQuality" value="0.8" /> JPG 80%</label>
+              </div>
+              <div id="sizeEstimate">Estimated Size: 0.0 MB</div>
+            </div>
+          </div>
+
+          <div class="output-section">
+            <button class="download-cta" id="downloadAllButton" type="button">Download All JPGs</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="operation-overlay" id="operationOverlay" aria-live="polite" aria-busy="true">
+    <div class="operation-card">
+      <div class="operation-head">
+        <div>
+          <p class="eyebrow" id="operationEyebrow">AI Pipeline</p>
+          <h2 class="operation-title" id="operationTitle">Working On It</h2>
+        </div>
+        <button class="operation-close" id="operationCloseButton" type="button">Close</button>
+      </div>
+      <p class="operation-copy" id="operationCopy">Preparing your assets.</p>
+      <div class="operation-meter" aria-hidden="true"></div>
+      <button class="operation-log-toggle" id="operationLogToggle" type="button">
+        <span id="operationLogToggleLabel">Show Logs</span>
+        <span id="operationLogCount">0 Events</span>
+      </button>
+      <div class="operation-log is-collapsed" id="operationLog"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+  <script>
+    const formatCatalog = [
+      { group: "Instagram", items: [
+        { id: "ig-story", name: "Story / Reel", width: 1080, height: 1920 },
+        { id: "ig-square", name: "Square Post", width: 1080, height: 1080 },
+        { id: "ig-portrait", name: "Portrait", width: 1080, height: 1350 }
+      ]},
+      { group: "Twitter / X", items: [
+        { id: "x-stream", name: "In-Stream", width: 1600, height: 900 },
+        { id: "x-header", name: "Header", width: 1500, height: 500 }
+      ]},
+      { group: "LinkedIn", items: [
+        { id: "li-square", name: "Image Post", width: 1200, height: 1200 },
+        { id: "li-banner", name: "Cover Photo", width: 1128, height: 191 }
+      ]}
+    ];
+
+    const routeByView = {
+      intake: "#/adapt",
+      matrix: "#/adapt/resizes",
+      worktable: "#/adapt/worktable",
+      output: "#/adapt/output"
+    };
+    const viewByRoute = Object.fromEntries(Object.entries(routeByView).map(([view, route]) => [route, view]));
+
+    const state = {
+      sourceUrl: "",
+      sourceName: "",
+      sourceImage: null,
+      aiAsset: null,
+      formatLayouts: new Map(),
+      selectedFormatIds: new Set(["ig-story", "ig-square", "x-header"]),
+      activeFormatId: "ig-story",
+      selectedLayerId: "background",
+      currentView: "intake",
+      loading: false,
+      exportQuality: 0.92,
+      zoom: 1,
+      showGrid: true,
+      history: [],
+      historyIndex: -1,
+      operationLogCollapsed: true,
+      operationErrorActive: false
+    };
+
+    const els = {
+      appShell: document.querySelector(".app-shell"),
+      ticker: document.getElementById("ticker"),
+      views: document.querySelectorAll(".view"),
+      sourceStatus: document.getElementById("sourceStatus"),
+      fileInput: document.getElementById("fileInput"),
+      urlInput: document.getElementById("urlInput"),
+      loadUrlButton: document.getElementById("loadUrlButton"),
+      sourceActions: document.getElementById("sourceActions"),
+      intakeLoadingCard: document.getElementById("intakeLoadingCard"),
+      intakeLoadingLabel: document.getElementById("intakeLoadingLabel"),
+      dropzone: document.getElementById("dropzone"),
+      matrixGrid: document.getElementById("matrixGrid"),
+      selectAllButton: document.getElementById("selectAllButton"),
+      deselectAllButton: document.getElementById("deselectAllButton"),
+      generateButton: document.getElementById("generateButton"),
+      formatList: document.getElementById("formatList"),
+      formatCount: document.getElementById("formatCount"),
+      canvasStage: document.querySelector(".canvas-stage"),
+      artboardCaption: document.getElementById("artboardCaption"),
+      artboard: document.getElementById("artboard"),
+      backgroundLayer: document.getElementById("backgroundLayer"),
+      backgroundImage: document.getElementById("backgroundImage"),
+      layerHost: document.getElementById("layerHost"),
+      selectionBox: document.getElementById("selectionBox"),
+      guideH: document.getElementById("guideH"),
+      guideV: document.getElementById("guideV"),
+      toggleBackground: document.getElementById("toggleBackground"),
+      bgRow: document.getElementById("bgRow"),
+      layerList: document.getElementById("layerList"),
+      controlX: document.getElementById("controlX"),
+      controlY: document.getElementById("controlY"),
+      controlW: document.getElementById("controlW"),
+      controlH: document.getElementById("controlH"),
+      headlineInput: document.getElementById("headlineInput"),
+      fontSizeInput: document.getElementById("fontSizeInput"),
+      qualitySelect: document.getElementById("qualitySelect"),
+      fitButton: document.getElementById("fitButton"),
+      gridButton: document.getElementById("gridButton"),
+      applyAllButton: document.getElementById("applyAllButton"),
+      finishButton: document.getElementById("finishButton"),
+      backToMatrixButton: document.getElementById("backToMatrixButton"),
+      zoomValue: document.getElementById("zoomValue"),
+      zoomOutButton: document.getElementById("zoomOutButton"),
+      zoomInButton: document.getElementById("zoomInButton"),
+      operationOverlay: document.getElementById("operationOverlay"),
+      operationEyebrow: document.getElementById("operationEyebrow"),
+      operationTitle: document.getElementById("operationTitle"),
+      operationCopy: document.getElementById("operationCopy"),
+      operationCloseButton: document.getElementById("operationCloseButton"),
+      operationLogToggle: document.getElementById("operationLogToggle"),
+      operationLogToggleLabel: document.getElementById("operationLogToggleLabel"),
+      operationLogCount: document.getElementById("operationLogCount"),
+      operationLog: document.getElementById("operationLog"),
+      ledger: document.getElementById("ledger"),
+      outputSummary: document.getElementById("outputSummary"),
+      sizeEstimate: document.getElementById("sizeEstimate"),
+      downloadAllButton: document.getElementById("downloadAllButton")
+    };
+
+    function allFormats() {
+      return formatCatalog.flatMap((group) => group.items);
+    }
+
+    function allFormatIds() {
+      return allFormats().map((item) => item.id);
+    }
+
+    function ratioLabel(width, height) {
+      const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+      const divisor = gcd(width, height);
+      return `${width / divisor}:${height / divisor}`;
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, Number(value)));
+    }
+
+    function deepCopy(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function snapshotEditorState() {
+      return {
+        selectedLayerId: state.selectedLayerId,
+        activeFormatId: state.activeFormatId,
+        formatLayouts: deepCopy([...state.formatLayouts.entries()])
+      };
+    }
+
+    function restoreEditorState(snapshot) {
+      state.selectedLayerId = snapshot.selectedLayerId;
+      state.activeFormatId = snapshot.activeFormatId;
+      state.formatLayouts = new Map(deepCopy(snapshot.formatLayouts));
+      renderWorktable();
+    }
+
+    function pushHistorySnapshot() {
+      if (state.formatLayouts.size === 0) return;
+      state.history = state.history.slice(0, state.historyIndex + 1);
+      state.history.push(snapshotEditorState());
+      if (state.history.length > 100) {
+        state.history.shift();
+      }
+      state.historyIndex = state.history.length - 1;
+    }
+
+    function undoEditorChange() {
+      if (state.historyIndex <= 0) return;
+      state.historyIndex -= 1;
+      restoreEditorState(state.history[state.historyIndex]);
+    }
+
+    function canNavigateTo(viewId) {
+      if (viewId === "intake") return true;
+      if (!state.aiAsset) return false;
+      if (viewId === "matrix") return true;
+      if (viewId === "worktable") return state.selectedFormatIds.size > 0 && state.formatLayouts.size > 0;
+      if (viewId === "output") return state.selectedFormatIds.size > 0 && state.formatLayouts.size > 0;
+      return false;
+    }
+
+    function setView(viewId, options = {}) {
+      if (!canNavigateTo(viewId) && viewId !== "intake" && !(viewId === "matrix" && state.aiAsset)) return;
+      state.currentView = viewId;
+      els.appShell.dataset.view = viewId;
+      els.views.forEach((view) => view.classList.toggle("is-active", view.dataset.view === viewId));
+      if (!options.skipHashUpdate) {
+        const nextHash = routeByView[viewId];
+        if (window.location.hash !== nextHash) window.location.hash = nextHash;
+      }
+      if (viewId === "matrix") renderMatrix();
+      if (viewId === "worktable") renderWorktable();
+      if (viewId === "output") renderOutput();
+    }
+
+    function syncRouteToView() {
+      const requestedView = viewByRoute[window.location.hash] || "intake";
+      const fallbackView = canNavigateTo(requestedView) ? requestedView : (state.aiAsset ? "matrix" : "intake");
+      setView(fallbackView, { skipHashUpdate: true });
+      if (window.location.hash !== routeByView[fallbackView]) window.location.hash = routeByView[fallbackView];
+    }
+
+    function setLoading(value) {
+      state.loading = value;
+      els.ticker.classList.toggle("is-visible", value);
+    }
+
+    function setOperationOverlay(isVisible, options = {}) {
+      if (options.resetLog) {
+        els.operationLog.innerHTML = "";
+      }
+      if (options.collapsed !== undefined) {
+        state.operationLogCollapsed = options.collapsed;
+      }
+      if (options.error !== undefined) {
+        state.operationErrorActive = options.error;
+      }
+      const finalVisible = isVisible || state.operationErrorActive;
+      els.operationOverlay.classList.toggle("is-visible", finalVisible);
+      if (options.eyebrow) els.operationEyebrow.textContent = options.eyebrow;
+      if (options.title) els.operationTitle.textContent = options.title;
+      if (options.copy) els.operationCopy.textContent = options.copy;
+      syncOperationLogUi();
+      els.operationCloseButton.style.display = state.operationErrorActive ? "inline-flex" : "none";
+    }
+
+    function syncOperationLogUi() {
+      els.operationLog.classList.toggle("is-collapsed", state.operationLogCollapsed);
+      els.operationLogToggleLabel.textContent = state.operationLogCollapsed ? "Show Logs" : "Hide Logs";
+      const count = els.operationLog.querySelectorAll(".operation-log-row").length;
+      els.operationLogCount.textContent = `${count} ${count === 1 ? "Event" : "Events"}`;
+    }
+
+    function appendOperationLog(label, status = "Scanning") {
+      const row = document.createElement("div");
+      row.className = "operation-log-row";
+      row.dataset.label = label;
+      row.innerHTML = `<strong>${label}</strong><span class="operation-log-status">${status}</span>`;
+      els.operationLog.appendChild(row);
+      els.operationLog.scrollTop = els.operationLog.scrollHeight;
+      syncOperationLogUi();
+      return row;
+    }
+
+    function markOperationLog(label, status = "Ready") {
+      const row = [...els.operationLog.querySelectorAll(".operation-log-row")].find((item) => item.dataset.label === label);
+      if (!row) return;
+      const statusNode = row.querySelector(".operation-log-status");
+      statusNode.textContent = status;
+      statusNode.classList.add("is-ready");
+    }
+
+    function showOperationError(message) {
+      const row = appendOperationLog("Error", message);
+      const statusNode = row.querySelector(".operation-log-status");
+      statusNode.classList.remove("is-ready");
+      statusNode.classList.add("is-error");
+      setOperationOverlay(true, {
+        eyebrow: "Operation Failed",
+        title: "Action Stopped",
+        copy: message,
+        collapsed: false,
+        error: true
+      });
+    }
+
+    async function simulateLayerDiscovery(sourceName) {
+      const items = [
+        "Background Plate",
+        "Uploaded Image Layer"
+      ];
+
+      for (const item of items) {
+        appendOperationLog(item, "Identifying");
+        await new Promise((resolve) => setTimeout(resolve, 260));
+        markOperationLog(item, "Detected");
+      }
+    }
+
+    function setIntakeLoading(isVisible, label = "Analyzing Upload") {
+      els.intakeLoadingCard.classList.toggle("is-visible", isVisible);
+      els.sourceActions.classList.toggle("is-hidden", isVisible);
+      els.intakeLoadingLabel.textContent = label;
+      els.loadUrlButton.disabled = isVisible;
+      els.fileInput.disabled = isVisible;
+      els.urlInput.disabled = isVisible;
+    }
+
+    function preloadImage(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function requestAnalyzeAsset(sourceUrl, sourceName) {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          imageUrl: sourceUrl,
+          sourceName
+        })
+      });
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.error || "Analyze failed");
+      }
+
+      const asset = await response.json();
+      const sourceImage = await preloadImage(sourceUrl);
+      return {
+        sourceImage,
+        aiAsset: asset
+      };
+    }
+
+    function buildLayerState(layer, frameOverrides = {}) {
+      const defaults = {
+        full_image: { x: 20, y: 18, w: 60, h: 58 },
+        photo: { x: 16, y: 20, w: 68, h: 52 },
+        text: { x: 8, y: 76, w: 84, h: 16, textValue: layer.editableText || "", textSize: 12 },
+        illustration: { x: 72, y: 10, w: 14, h: 14 },
+        logo: { x: 72, y: 10, w: 14, h: 14 },
+        shape: { x: 72, y: 10, w: 14, h: 14 }
+      };
+      return {
+        id: layer.id,
+        visible: true,
+        frame: { ...defaults[layer.type], ...frameOverrides }
+      };
+    }
+
+    async function requestGenerateLayouts(targets) {
+      const response = await fetch("/api/layouts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          assetId: state.aiAsset.assetId,
+          targets
+        })
+      });
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.error || "Layout generation failed");
+      }
+
+      const payload = await response.json();
+      return targets.map((target) => {
+        const generated = payload.layouts.find((item) => item.target_id === target.id);
+        const layers = state.aiAsset.layers.map((layer) => {
+          if (layer.type === "full_image" && !generated) {
+            return buildLayerState(layer);
+          }
+          const match = generated?.layers?.find((item) => item.id === layer.id);
+          if (!match) {
+            return buildLayerState(layer);
+          }
+          return {
+            id: layer.id,
+            visible: match.visible,
+            frame: {
+              ...buildLayerState(layer).frame,
+              x: match.x,
+              y: match.y,
+              w: match.w,
+              h: match.h,
+              ...(layer.type === "text" ? { textValue: layer.editableText || "", textSize: match.text_size || 12 } : {})
+            }
+          };
+        });
+        return {
+          meta: target,
+          layout: {
+            backgroundVisible: generated?.background?.visible ?? true,
+            layers
+          }
+        };
+      });
+    }
+
+    async function analyzeSource(url, label) {
+      setLoading(true);
+      setIntakeLoading(/^(blob:|data:)/.test(url), "Analyzing Upload");
+      setOperationOverlay(true, {
+        eyebrow: "AI Analysis",
+        title: "Separating Layers",
+        copy: "Inspecting the uploaded image, identifying foreground elements, and preparing a clean background plate.",
+        resetLog: true,
+        collapsed: true,
+        error: false
+      });
+      try {
+        await simulateLayerDiscovery(label);
+        const result = await requestAnalyzeAsset(url, label);
+        state.sourceUrl = url;
+        state.sourceName = label;
+        state.sourceImage = result.sourceImage;
+        state.aiAsset = result.aiAsset;
+        state.formatLayouts = new Map();
+        state.selectedLayerId = "background";
+        els.sourceStatus.textContent = `AI separated background + ${state.aiAsset.layers.length} foreground layers`;
+        renderMatrix();
+        setView("matrix");
+      } catch (error) {
+        els.sourceStatus.textContent = `Analyze failed: ${error.message}`;
+        console.error("Analyze failed", error);
+        showOperationError(error.message);
+      } finally {
+        if (!state.operationErrorActive) {
+          setOperationOverlay(false, { collapsed: true, resetLog: true });
+        }
+        setIntakeLoading(false);
+        setLoading(false);
+      }
+    }
+
+    async function loadSourceFromUrl(rawUrl, label = "remote-image") {
+      const url = rawUrl.trim();
+      if (!url) return;
+      analyzeSource(url, label);
+    }
+
+    async function loadFile(file) {
+      if (!file) return;
+      const dataUrl = await fileToDataUrl(file);
+      analyzeSource(dataUrl, file.name);
+    }
+
+    function renderMatrix() {
+      els.matrixGrid.innerHTML = "";
+      formatCatalog.forEach((group) => {
+        const section = document.createElement("section");
+        section.className = "category";
+        section.innerHTML = `<h2 class="category-title">${group.group}</h2>`;
+        const cards = document.createElement("div");
+        cards.className = "category-cards";
+
+        group.items.forEach((item) => {
+          const selected = state.selectedFormatIds.has(item.id);
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "format-card" + (selected ? " is-selected" : "");
+          button.innerHTML = `<div><div class="format-name">${item.name}</div><div class="format-size">${item.width}x${item.height}</div></div><div class="format-check">${selected ? "✓" : ""}</div>`;
+          button.addEventListener("click", () => {
+            if (selected) state.selectedFormatIds.delete(item.id);
+            else state.selectedFormatIds.add(item.id);
+            if (!state.selectedFormatIds.has(state.activeFormatId)) state.activeFormatId = [...state.selectedFormatIds][0] || item.id;
+            renderMatrix();
+          });
+          cards.appendChild(button);
+        });
+
+        section.appendChild(cards);
+        els.matrixGrid.appendChild(section);
+      });
+
+      const count = state.selectedFormatIds.size;
+      els.generateButton.disabled = count === 0 || !state.aiAsset;
+      els.generateButton.textContent = count === 0 ? "Select Formats" : `Generate ${count} Assets`;
+      els.selectAllButton.disabled = count === allFormatIds().length;
+      els.deselectAllButton.disabled = count === 0;
+    }
+
+    function getSelectedFormats() {
+      return allFormats().filter((item) => state.selectedFormatIds.has(item.id));
+    }
+
+    function getActiveFormat() {
+      return state.formatLayouts.get(state.activeFormatId);
+    }
+
+    function getActiveLayerState() {
+      const activeFormat = getActiveFormat();
+      if (!activeFormat) return null;
+      if (state.selectedLayerId === "background") return null;
+      return activeFormat.layout.layers.find((layer) => layer.id === state.selectedLayerId) || null;
+    }
+
+    function getLayerMeta(layerId) {
+      return state.aiAsset.layers.find((layer) => layer.id === layerId);
+    }
+
+    function renderFormatList() {
+      const selected = getSelectedFormats();
+      els.formatCount.textContent = `${selected.length} Active`;
+      els.formatList.innerHTML = "";
+      selected.forEach((format) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "format-item" + (format.id === state.activeFormatId ? " is-active" : "");
+        item.innerHTML = `<div><strong>${format.name}</strong><span>${format.width} x ${format.height}</span></div><span>${ratioLabel(format.width, format.height)}</span>`;
+        item.addEventListener("click", () => {
+          state.activeFormatId = format.id;
+          renderWorktable();
+        });
+        els.formatList.appendChild(item);
+      });
+    }
+
+    function getMaxPreviewSize(width, height) {
+      const bounds = { width: Math.min(window.innerWidth * 0.34, 520), height: Math.min(window.innerHeight * 0.46, 520) };
+      const ratio = width / height;
+      let previewWidth = bounds.width;
+      let previewHeight = previewWidth / ratio;
+      if (previewHeight > bounds.height) {
+        previewHeight = bounds.height;
+        previewWidth = previewHeight * ratio;
+      }
+      return { width: Math.round(previewWidth), height: Math.round(previewHeight) };
+    }
+
+    function applyFrameToElement(element, frame, preview) {
+      element.style.left = `${(frame.x / 100) * preview.width}px`;
+      element.style.top = `${(frame.y / 100) * preview.height}px`;
+      element.style.width = `${(frame.w / 100) * preview.width}px`;
+      element.style.height = `${(frame.h / 100) * preview.height}px`;
+    }
+
+    function resolveBboxPixels(bbox) {
+      if (!bbox || !state.sourceImage) return null;
+      const usesPercentages = bbox.w <= 100 && bbox.h <= 100;
+      if (!usesPercentages) return bbox;
+      return {
+        x: (bbox.x / 100) * state.sourceImage.width,
+        y: (bbox.y / 100) * state.sourceImage.height,
+        w: (bbox.w / 100) * state.sourceImage.width,
+        h: (bbox.h / 100) * state.sourceImage.height
+      };
+    }
+
+    function applyCropToElement(image, layerMeta, frame, preview) {
+      if (!layerMeta?.bbox || !state.sourceImage) return;
+      const bbox = resolveBboxPixels(layerMeta.bbox);
+      if (!bbox) return;
+      const frameWidth = frame.w / 100 * preview.width;
+      const frameHeight = frame.h / 100 * preview.height;
+      const scale = Math.min(frameWidth / bbox.w, frameHeight / bbox.h);
+      const renderedWidth = state.sourceImage.width * scale;
+      const renderedHeight = state.sourceImage.height * scale;
+      image.style.position = "absolute";
+      image.style.width = `${renderedWidth}px`;
+      image.style.height = `${renderedHeight}px`;
+      image.style.left = `${(frameWidth - bbox.w * scale) / 2 - bbox.x * scale}px`;
+      image.style.top = `${(frameHeight - bbox.h * scale) / 2 - bbox.y * scale}px`;
+      image.style.objectFit = "unset";
+      image.style.maxWidth = "none";
+      image.style.maxHeight = "none";
+    }
+
+    function syncTextLayerHeight(activeFormat, layerState, preview, element) {
+      if (getLayerMeta(layerState.id).type !== "text") return;
+      element.style.height = "auto";
+      const measuredHeight = Math.ceil(element.scrollHeight);
+      element.style.height = `${measuredHeight}px`;
+      layerState.frame.h = clamp((measuredHeight / preview.height) * 100, 5, 100);
+      syncSharedLayerContent(layerState.id);
+    }
+
+    function renderArtboardLayers(activeFormat, preview) {
+      els.layerHost.innerHTML = "";
+      const ordered = activeFormat.layout.layers
+        .map((layerState) => ({ meta: getLayerMeta(layerState.id), state: layerState }))
+        .sort((a, b) => a.meta.zIndex - b.meta.zIndex);
+
+      ordered.forEach(({ meta, state: layerState }) => {
+        const element = document.createElement("div");
+        element.dataset.layerId = meta.id;
+        element.className =
+          meta.type === "text"
+            ? "text-layer"
+            : meta.type === "illustration"
+              ? "shape-layer"
+              : meta.type === "full_image"
+                ? "full-image-layer"
+                : "foreground-layer";
+        element.style.display = layerState.visible ? "block" : "none";
+        applyFrameToElement(element, layerState.frame, preview);
+
+        if (meta.type === "photo" || meta.type === "full_image" || meta.type === "illustration" || meta.type === "logo" || meta.type === "shape") {
+          const img = document.createElement("img");
+          img.src = meta.imageUrl;
+          img.alt = meta.label;
+          if (meta.type !== "full_image") {
+            applyCropToElement(img, meta, layerState.frame, preview);
+          }
+          element.appendChild(img);
+        } else if (meta.type === "text") {
+          element.textContent = layerState.frame.textValue.toUpperCase();
+          element.style.fontSize = `${(layerState.frame.textSize / 100) * preview.width}px`;
+          syncTextLayerHeight(activeFormat, layerState, preview, element);
+        }
+
+        bindLayerDrag(element, meta.id);
+        element.addEventListener("click", (event) => {
+          event.stopPropagation();
+          state.selectedLayerId = meta.id;
+          renderWorktable();
+        });
+        els.layerHost.appendChild(element);
+      });
+    }
+
+    function renderLayerList(activeFormat) {
+      els.bgRow.classList.toggle("is-active", state.selectedLayerId === "background");
+      els.toggleBackground.checked = activeFormat.layout.backgroundVisible;
+      els.layerList.innerHTML = "";
+
+      state.aiAsset.layers
+        .slice()
+        .sort((a, b) => b.zIndex - a.zIndex)
+        .forEach((layer) => {
+          const layerState = activeFormat.layout.layers.find((entry) => entry.id === layer.id);
+          const row = document.createElement("div");
+          row.className = "layer-row" + (state.selectedLayerId === layer.id ? " is-active" : "");
+          row.setAttribute("role", "button");
+          row.tabIndex = 0;
+          row.innerHTML = `
+            <span class="layer-meta">
+              <span class="layer-dot">${layer.type === "text" ? "T" : layer.type === "full_image" ? "◫" : "●"}</span>
+              <span>${layer.label}</span>
+            </span>
+            <input type="checkbox" ${layerState.visible ? "checked" : ""} />
+          `;
+          const checkbox = row.querySelector("input");
+          checkbox.addEventListener("click", (event) => event.stopPropagation());
+          checkbox.addEventListener("change", (event) => {
+            layerState.visible = event.target.checked;
+            syncSharedLayerContent(layer.id, { syncVisibility: true });
+            renderWorktable();
+          });
+          row.addEventListener("click", () => {
+            state.selectedLayerId = layer.id;
+            renderWorktable();
+          });
+          row.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              row.click();
+            }
+          });
+          els.layerList.appendChild(row);
+        });
+    }
+
+    function syncInspector(activeFormat) {
+      const layerState = getActiveLayerState();
+      const layerMeta = layerState ? getLayerMeta(layerState.id) : null;
+      const frame = layerState ? layerState.frame : null;
+      const frameDisabled = !frame;
+
+      [els.controlX, els.controlY, els.controlW, els.controlH].forEach((input) => input.disabled = frameDisabled);
+      els.controlX.value = frame ? Math.round(frame.x) : "";
+      els.controlY.value = frame ? Math.round(frame.y) : "";
+      els.controlW.value = frame ? Math.round(frame.w) : "";
+      els.controlH.value = frame ? Math.round(frame.h) : "";
+
+      const editableText = layerMeta?.type === "text";
+      els.headlineInput.disabled = !editableText;
+      els.fontSizeInput.disabled = !editableText;
+      els.headlineInput.value = editableText ? layerState.frame.textValue : "";
+      els.fontSizeInput.value = editableText ? layerState.frame.textSize : "";
+    }
+
+    function renderSelectionBox(activeFormat, preview) {
+      if (state.selectedLayerId === "background") {
+        els.selectionBox.classList.add("is-visible");
+        els.selectionBox.style.left = "0px";
+        els.selectionBox.style.top = "0px";
+        els.selectionBox.style.width = `${preview.width}px`;
+        els.selectionBox.style.height = `${preview.height}px`;
+        return;
+      }
+
+      const selectedElement = els.layerHost.querySelector(`[data-layer-id="${state.selectedLayerId}"]`);
+      if (!selectedElement || selectedElement.style.display === "none") {
+        els.selectionBox.classList.remove("is-visible");
+        return;
+      }
+
+      const selectedLayerState = activeFormat.layout.layers.find((layer) => layer.id === state.selectedLayerId);
+      const selectedLayerMeta = getLayerMeta(state.selectedLayerId);
+      const bounds = getRenderedLayerBounds(selectedElement, selectedLayerState, selectedLayerMeta);
+
+      els.selectionBox.classList.add("is-visible");
+      els.selectionBox.style.left = `${bounds.left}px`;
+      els.selectionBox.style.top = `${bounds.top}px`;
+      els.selectionBox.style.width = `${bounds.width}px`;
+      els.selectionBox.style.height = `${bounds.height}px`;
+    }
+
+    function getRenderedLayerBounds(element, layerState, layerMeta) {
+      if (!layerState || !layerMeta) {
+        return {
+          left: element.offsetLeft,
+          top: element.offsetTop,
+          width: element.offsetWidth,
+          height: element.offsetHeight
+        };
+      }
+
+      if (layerMeta.type === "text") {
+        return {
+          left: element.offsetLeft,
+          top: element.offsetTop,
+          width: element.scrollWidth,
+          height: element.scrollHeight
+        };
+      }
+
+      if ((layerMeta.type === "photo" || layerMeta.type === "full_image") && state.sourceImage) {
+        const frameWidth = element.offsetWidth;
+        const frameHeight = element.offsetHeight;
+        const imageRatio = state.sourceImage.width / state.sourceImage.height;
+        const frameRatio = frameWidth / frameHeight;
+        let width = frameWidth;
+        let height = frameHeight;
+
+        if (imageRatio > frameRatio) {
+          height = frameWidth / imageRatio;
+        } else {
+          width = frameHeight * imageRatio;
+        }
+
+        return {
+          left: element.offsetLeft + (frameWidth - width) / 2,
+          top: element.offsetTop + (frameHeight - height) / 2,
+          width,
+          height
+        };
+      }
+
+      return {
+        left: element.offsetLeft,
+        top: element.offsetTop,
+        width: element.offsetWidth,
+        height: element.offsetHeight
+      };
+    }
+
+    function updateGuideVisibility(activeFormat) {
+      const layerState = getActiveLayerState();
+      if (!layerState) {
+        els.guideV.classList.remove("is-visible");
+        els.guideH.classList.remove("is-visible");
+        return;
+      }
+      const centerX = layerState.frame.x + layerState.frame.w / 2;
+      const centerY = layerState.frame.y + layerState.frame.h / 2;
+      els.guideV.classList.toggle("is-visible", Math.abs(centerX - 50) < 2);
+      els.guideH.classList.toggle("is-visible", Math.abs(centerY - 50) < 2);
+    }
+
+    function renderWorktable() {
+      const activeFormat = getActiveFormat();
+      if (!activeFormat) return;
+      const meta = activeFormat.meta;
+      const preview = getMaxPreviewSize(meta.width, meta.height);
+      renderFormatList();
+      els.artboard.style.width = `${preview.width}px`;
+      els.artboard.style.height = `${preview.height}px`;
+      els.artboard.style.transform = `scale(${state.zoom})`;
+      els.artboard.style.transformOrigin = "center center";
+      els.artboardCaption.textContent = `${meta.id.replace(/-/g, "_").toUpperCase()}_${meta.width}X${meta.height}`;
+      els.zoomValue.textContent = `${Math.round(state.zoom * 100)}%`;
+      els.canvasStage.style.setProperty("--grid-opacity", state.showGrid ? "0.8" : "0");
+      els.backgroundLayer.style.display = activeFormat.layout.backgroundVisible ? "block" : "none";
+      els.backgroundImage.src = state.aiAsset.background.imageUrl;
+      renderArtboardLayers(activeFormat, preview);
+      renderLayerList(activeFormat);
+      syncInspector(activeFormat);
+      renderSelectionBox(activeFormat, preview);
+      updateGuideVisibility(activeFormat);
+    }
+
+    function syncSharedLayerContent(layerId, options = {}) {
+      const activeFormat = getActiveFormat();
+      if (!activeFormat) return;
+      if (layerId === "background") {
+        state.selectedFormatIds.forEach((formatId) => {
+          if (formatId === state.activeFormatId) return;
+          const layout = state.formatLayouts.get(formatId).layout;
+          layout.backgroundVisible = activeFormat.layout.backgroundVisible;
+        });
+        return;
+      }
+      const source = activeFormat.layout.layers.find((layer) => layer.id === layerId);
+      state.selectedFormatIds.forEach((formatId) => {
+        if (formatId === state.activeFormatId) return;
+        const target = state.formatLayouts.get(formatId).layout.layers.find((layer) => layer.id === layerId);
+        target.visible = source.visible;
+        if (options.syncVisibility) return;
+        if (getLayerMeta(layerId).type === "text") {
+          target.frame.textValue = source.frame.textValue;
+        }
+      });
+    }
+
+    function updateActiveFrame(patch) {
+      const layerState = getActiveLayerState();
+      if (!layerState) return;
+      Object.assign(layerState.frame, patch);
+      layerState.frame.w = clamp(layerState.frame.w, 5, 100);
+      layerState.frame.h = clamp(layerState.frame.h, 5, 100);
+      layerState.frame.x = clamp(layerState.frame.x, 0, 100 - layerState.frame.w);
+      layerState.frame.y = clamp(layerState.frame.y, 0, 100 - layerState.frame.h);
+      renderWorktable();
+    }
+
+    function deleteSelectedLayer() {
+      if (state.selectedLayerId === "background") return;
+      const activeFormat = getActiveFormat();
+      if (!activeFormat) return;
+      pushHistorySnapshot();
+      const layerState = activeFormat.layout.layers.find((layer) => layer.id === state.selectedLayerId);
+      if (!layerState) return;
+      layerState.visible = false;
+      syncSharedLayerContent(layerState.id, { syncVisibility: true });
+      state.selectedLayerId = "background";
+      renderWorktable();
+    }
+
+    function applyCurrentLayoutToAll() {
+      const activeFormat = getActiveFormat();
+      if (!activeFormat) return;
+      pushHistorySnapshot();
+      state.selectedFormatIds.forEach((formatId) => {
+        if (formatId === state.activeFormatId) return;
+        state.formatLayouts.get(formatId).layout = deepCopy(activeFormat.layout);
+      });
+      renderWorktable();
+    }
+
+    function exportFileName(meta) {
+      return `${meta.name.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "")}_${meta.width}x${meta.height}.jpg`;
+    }
+
+    function estimateSizeMb(selected) {
+      const qualityFactor = state.exportQuality >= 0.9 ? 1 : 0.78;
+      const totalPixels = selected.reduce((sum, item) => sum + item.width * item.height, 0);
+      return totalPixels * 0.0000008 * qualityFactor;
+    }
+
+    function renderOutput() {
+      const selected = getSelectedFormats();
+      els.ledger.innerHTML = "";
+      selected.forEach((format) => {
+        const row = document.createElement("li");
+        row.innerHTML = `
+          <div class="ledger-entry">
+            <span class="ready">[READY]</span>
+            <span>${exportFileName(format)}</span>
+          </div>
+          <div class="ledger-entry" style="justify-content:flex-end; flex:0 0 auto;">
+            <span>${format.width}x${format.height}</span>
+            <button class="download-mini" type="button" data-format-id="${format.id}" aria-label="Download ${format.name}">&#8595;</button>
+          </div>
+        `;
+        els.ledger.appendChild(row);
+      });
+      els.outputSummary.textContent = `${selected.length} renders ready.`;
+      els.sizeEstimate.textContent = `Estimated Size: ${estimateSizeMb(selected).toFixed(1)} MB`;
+
+      els.ledger.querySelectorAll("[data-format-id]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const format = state.formatLayouts.get(button.dataset.formatId);
+          const blob = await renderFormatToBlob(format);
+          triggerBlobDownload(blob, exportFileName(format.meta));
+        });
+      });
+    }
+
+    function drawCoverImage(ctx, img, x, y, width, height) {
+      const imageRatio = img.width / img.height;
+      const frameRatio = width / height;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (imageRatio > frameRatio) {
+        sw = img.height * frameRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / frameRatio;
+        sy = (img.height - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, width, height);
+    }
+
+    function drawContainImage(ctx, img, x, y, width, height) {
+      const scale = Math.min(width / img.width, height / img.height);
+      const drawWidth = img.width * scale;
+      const drawHeight = img.height * scale;
+      const dx = x + (width - drawWidth) / 2;
+      const dy = y + (height - drawHeight) / 2;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.18)";
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 12;
+      ctx.drawImage(img, dx, dy, drawWidth, drawHeight);
+      ctx.restore();
+    }
+
+    function drawCroppedLayer(ctx, img, bbox, x, y, width, height) {
+      const resolvedBbox = resolveBboxPixels(bbox);
+      if (!resolvedBbox) return;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.14)";
+      ctx.shadowBlur = 20;
+      ctx.shadowOffsetY = 10;
+      ctx.drawImage(img, resolvedBbox.x, resolvedBbox.y, resolvedBbox.w, resolvedBbox.h, x, y, width, height);
+      ctx.restore();
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(/\s+/);
+      let line = "";
+      let cursorY = y;
+      words.forEach((word) => {
+        const trial = line ? `${line} ${word}` : word;
+        if (ctx.measureText(trial).width > maxWidth && line) {
+          ctx.fillText(line, x, cursorY);
+          line = word;
+          cursorY += lineHeight;
+        } else {
+          line = trial;
+        }
+      });
+      if (line) ctx.fillText(line, x, cursorY);
+    }
+
+    function pxFrame(frame, width, height) {
+      return {
+        x: frame.x / 100 * width,
+        y: frame.y / 100 * height,
+        w: frame.w / 100 * width,
+        h: frame.h / 100 * height
+      };
+    }
+
+    function renderFormatToBlob(format) {
+      return new Promise((resolve) => {
+        const { width, height } = format.meta;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, height);
+
+        if (format.layout.backgroundVisible) {
+          drawCoverImage(ctx, state.sourceImage, 0, 0, width, height);
+          ctx.save();
+          ctx.filter = "blur(30px) brightness(0.9)";
+          ctx.globalAlpha = 0.52;
+          drawCoverImage(ctx, state.sourceImage, -width * 0.03, -height * 0.03, width * 1.06, height * 1.06);
+          ctx.restore();
+          const grad = ctx.createLinearGradient(0, 0, width, height);
+          grad.addColorStop(0, "rgba(255,255,255,0.22)");
+          grad.addColorStop(1, "rgba(0,0,0,0.06)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        format.layout.layers
+          .map((layerState) => ({ meta: getLayerMeta(layerState.id), state: layerState }))
+          .sort((a, b) => a.meta.zIndex - b.meta.zIndex)
+          .forEach(({ meta, state: layerState }) => {
+            if (!layerState.visible) return;
+            const frame = pxFrame(layerState.frame, width, height);
+            if (meta.type === "photo" || meta.type === "illustration" || meta.type === "logo" || meta.type === "shape") {
+              if (meta.bbox) {
+                drawCroppedLayer(ctx, state.sourceImage, meta.bbox, frame.x, frame.y, frame.w, frame.h);
+              }
+            } else if (meta.type === "full_image") {
+              drawContainImage(ctx, state.sourceImage, frame.x, frame.y, frame.w, frame.h);
+            } else if (meta.type === "text") {
+              ctx.fillStyle = "#202020";
+              ctx.font = `700 ${(layerState.frame.textSize / 100) * width}px "Space Grotesk", sans-serif`;
+              ctx.textBaseline = "top";
+              drawWrappedText(ctx, layerState.frame.textValue.toUpperCase(), frame.x, frame.y, frame.w, ((layerState.frame.textSize / 100) * width) * 0.92);
+            } else {
+              const gradient = ctx.createLinearGradient(frame.x, frame.y, frame.x + frame.w, frame.y + frame.h);
+              gradient.addColorStop(0, "rgba(255,51,0,0.68)");
+              gradient.addColorStop(1, "rgba(255,51,0,0.26)");
+              ctx.fillStyle = gradient;
+              ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
+            }
+          });
+
+        canvas.toBlob((blob) => resolve(blob), "image/jpeg", state.exportQuality);
+      });
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function exportAll() {
+      const selected = getSelectedFormats().map((meta) => state.formatLayouts.get(meta.id));
+      if (!selected.length || !state.sourceImage) return;
+      setLoading(true);
+      setOperationOverlay(true, {
+        eyebrow: "Export",
+        title: "Packaging Outputs",
+        copy: "Rendering each approved size and bundling everything into a single ZIP archive.",
+        collapsed: true,
+        error: false
+      });
+      els.downloadAllButton.disabled = true;
+      els.downloadAllButton.textContent = "Zipping Outputs";
+      try {
+        const zip = new JSZip();
+        for (const format of selected) {
+          appendOperationLog(`Render ${format.meta.name}`, "Processing");
+          const blob = await renderFormatToBlob(format);
+          zip.file(exportFileName(format.meta), blob);
+          markOperationLog(`Render ${format.meta.name}`, "Ready");
+          await new Promise((resolve) => setTimeout(resolve, 120));
+        }
+        appendOperationLog("Create ZIP", "Packaging");
+        const zipBlob = await zip.generateAsync({ type: "blob" });
+        markOperationLog("Create ZIP", "Ready");
+        triggerBlobDownload(zipBlob, "adapt-outputs.zip");
+      } finally {
+        els.downloadAllButton.disabled = false;
+        els.downloadAllButton.textContent = "Download All JPGs";
+        if (!state.operationErrorActive) {
+          setOperationOverlay(false, { collapsed: true, resetLog: true });
+        }
+        setLoading(false);
+      }
+    }
+
+    function bindLayerDrag(element, layerId) {
+      let start = null;
+      element.addEventListener("pointerdown", (event) => {
+        if (!state.aiAsset) return;
+        const layerState = getActiveFormat().layout.layers.find((layer) => layer.id === layerId);
+        state.selectedLayerId = layerId;
+        pushHistorySnapshot();
+        start = { pointerX: event.clientX, pointerY: event.clientY, frame: deepCopy(layerState.frame), rect: els.artboard.getBoundingClientRect() };
+        element.classList.add("is-dragging");
+        element.setPointerCapture(event.pointerId);
+      });
+      element.addEventListener("pointermove", (event) => {
+        if (!start) return;
+        const layerState = getActiveFormat().layout.layers.find((layer) => layer.id === layerId);
+        const dx = ((event.clientX - start.pointerX) / start.rect.width) * 100;
+        const dy = ((event.clientY - start.pointerY) / start.rect.height) * 100;
+        layerState.frame.x = clamp(start.frame.x + dx, 0, 100 - layerState.frame.w);
+        layerState.frame.y = clamp(start.frame.y + dy, 0, 100 - layerState.frame.h);
+        applyFrameToElement(element, layerState.frame, {
+          width: els.artboard.offsetWidth,
+          height: els.artboard.offsetHeight
+        });
+        renderSelectionBox(getActiveFormat(), {
+          width: els.artboard.offsetWidth,
+          height: els.artboard.offsetHeight
+        });
+        syncInspector(getActiveFormat());
+        updateGuideVisibility(getActiveFormat());
+      });
+      element.addEventListener("pointerup", (event) => {
+        if (!start) return;
+        start = null;
+        element.classList.remove("is-dragging");
+        element.releasePointerCapture(event.pointerId);
+        renderWorktable();
+      });
+    }
+
+    async function handleGenerateLayouts() {
+      if (!state.aiAsset || state.selectedFormatIds.size === 0) return;
+      setLoading(true);
+      setOperationOverlay(true, {
+        eyebrow: "AI Layouts",
+        title: "Generating Arrangements",
+        copy: "Reframing the same content for every selected size while preserving hierarchy and readability.",
+        collapsed: true,
+        error: false
+      });
+      els.generateButton.disabled = true;
+      els.generateButton.textContent = "Generating Layouts";
+      try {
+        const targets = getSelectedFormats();
+        targets.forEach((target) => appendOperationLog(`Layout ${target.name}`, "Planning"));
+        const generated = await requestGenerateLayouts(targets);
+        targets.forEach((target) => markOperationLog(`Layout ${target.name}`, "Ready"));
+        state.formatLayouts = new Map(generated.map((item) => [item.meta.id, item]));
+        state.activeFormatId = targets[0].id;
+        state.selectedLayerId = "background";
+        state.history = [];
+        state.historyIndex = -1;
+        pushHistorySnapshot();
+        setView("worktable");
+      } catch (error) {
+        showOperationError(error.message);
+      } finally {
+        renderMatrix();
+        if (!state.operationErrorActive) {
+          setOperationOverlay(false, { collapsed: true, resetLog: true });
+        }
+        setLoading(false);
+      }
+    }
+
+    function bindEvents() {
+      els.fileInput.addEventListener("change", (event) => loadFile(event.target.files[0]));
+      els.loadUrlButton.addEventListener("click", () => loadSourceFromUrl(els.urlInput.value, "remote-image"));
+      els.urlInput.addEventListener("input", () => {
+        els.loadUrlButton.textContent = els.urlInput.value.trim() ? "Analyze URL" : "Load From URL";
+      });
+      els.generateButton.addEventListener("click", handleGenerateLayouts);
+      els.selectAllButton.addEventListener("click", () => {
+        state.selectedFormatIds = new Set(allFormatIds());
+        renderMatrix();
+      });
+      els.deselectAllButton.addEventListener("click", () => {
+        state.selectedFormatIds = new Set();
+        renderMatrix();
+      });
+      els.fitButton.addEventListener("click", () => {
+        state.zoom = 1;
+        renderWorktable();
+      });
+      els.gridButton.addEventListener("click", () => {
+        state.showGrid = !state.showGrid;
+        renderWorktable();
+      });
+      els.applyAllButton.addEventListener("click", applyCurrentLayoutToAll);
+      els.finishButton.addEventListener("click", () => setView("output"));
+      els.backToMatrixButton.addEventListener("click", () => setView("matrix"));
+      els.zoomOutButton.addEventListener("click", () => {
+        state.zoom = clamp(Number((state.zoom - 0.1).toFixed(2)), 0.5, 1.6);
+        renderWorktable();
+      });
+      els.zoomInButton.addEventListener("click", () => {
+        state.zoom = clamp(Number((state.zoom + 0.1).toFixed(2)), 0.5, 1.6);
+        renderWorktable();
+      });
+      els.downloadAllButton.addEventListener("click", exportAll);
+      els.operationLogToggle.addEventListener("click", () => {
+        state.operationLogCollapsed = !state.operationLogCollapsed;
+        syncOperationLogUi();
+      });
+      els.operationCloseButton.addEventListener("click", () => {
+        state.operationErrorActive = false;
+        setOperationOverlay(false, { collapsed: true, resetLog: true, error: false });
+      });
+
+      els.dropzone.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        els.dropzone.classList.add("is-dragover");
+      });
+      ["dragleave", "dragend"].forEach((type) => els.dropzone.addEventListener(type, () => els.dropzone.classList.remove("is-dragover")));
+      els.dropzone.addEventListener("drop", (event) => {
+        event.preventDefault();
+        els.dropzone.classList.remove("is-dragover");
+        loadFile(event.dataTransfer.files[0]);
+      });
+      els.dropzone.addEventListener("click", () => els.fileInput.click());
+      els.dropzone.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          els.fileInput.click();
+        }
+      });
+
+      els.canvasStage.addEventListener("wheel", (event) => {
+        if (state.currentView !== "worktable") return;
+        event.preventDefault();
+        const delta = Math.abs(event.deltaY) < Math.abs(event.deltaX) ? -event.deltaX : event.deltaY;
+        const direction = delta > 0 ? -1 : 1;
+        state.zoom = clamp(Number((state.zoom + direction * (event.ctrlKey ? 0.08 : 0.05)).toFixed(2)), 0.5, 1.6);
+        renderWorktable();
+      }, { passive: false });
+
+      els.bgRow.addEventListener("click", () => {
+        state.selectedLayerId = "background";
+        renderWorktable();
+      });
+      els.bgRow.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          els.bgRow.click();
+        }
+      });
+      els.toggleBackground.addEventListener("click", (event) => event.stopPropagation());
+      els.toggleBackground.addEventListener("change", (event) => {
+        const activeFormat = getActiveFormat();
+        pushHistorySnapshot();
+        activeFormat.layout.backgroundVisible = event.target.checked;
+        syncSharedLayerContent("background");
+        renderWorktable();
+      });
+
+      [els.controlX, els.controlY, els.controlW, els.controlH].forEach((input) => {
+        input.addEventListener("input", () => {
+          if (input.dataset.snapshotPending !== "false") {
+            pushHistorySnapshot();
+            input.dataset.snapshotPending = "false";
+          }
+          updateActiveFrame({
+            x: Number(els.controlX.value),
+            y: Number(els.controlY.value),
+            w: Number(els.controlW.value),
+            h: Number(els.controlH.value)
+          });
+        });
+        input.addEventListener("focus", () => {
+          input.dataset.snapshotPending = "true";
+        });
+      });
+
+      els.headlineInput.addEventListener("input", (event) => {
+        const layerState = getActiveLayerState();
+        if (!layerState || getLayerMeta(layerState.id).type !== "text") return;
+        if (els.headlineInput.dataset.snapshotPending !== "false") {
+          pushHistorySnapshot();
+          els.headlineInput.dataset.snapshotPending = "false";
+        }
+        layerState.frame.textValue = event.target.value || " ";
+        syncSharedLayerContent(layerState.id);
+        renderWorktable();
+      });
+      els.headlineInput.addEventListener("focus", () => {
+        els.headlineInput.dataset.snapshotPending = "true";
+      });
+
+      els.fontSizeInput.addEventListener("input", (event) => {
+        const layerState = getActiveLayerState();
+        if (!layerState || getLayerMeta(layerState.id).type !== "text") return;
+        if (els.fontSizeInput.dataset.snapshotPending !== "false") {
+          pushHistorySnapshot();
+          els.fontSizeInput.dataset.snapshotPending = "false";
+        }
+        layerState.frame.textSize = clamp(event.target.value, 4, 40);
+        syncSharedLayerContent(layerState.id);
+        renderWorktable();
+      });
+      els.fontSizeInput.addEventListener("focus", () => {
+        els.fontSizeInput.dataset.snapshotPending = "true";
+      });
+
+      els.qualitySelect.addEventListener("change", (event) => {
+        state.exportQuality = Number(event.target.value);
+        document.querySelector(`input[name="outputQuality"][value="${event.target.value}"]`).checked = true;
+        renderOutput();
+      });
+      document.querySelectorAll('input[name="outputQuality"]').forEach((radio) => {
+        radio.addEventListener("change", (event) => {
+          state.exportQuality = Number(event.target.value);
+          els.qualitySelect.value = event.target.value;
+          renderOutput();
+        });
+      });
+
+      window.addEventListener("resize", () => {
+        if (state.currentView === "worktable") renderWorktable();
+      });
+      window.addEventListener("keydown", (event) => {
+        if (state.currentView !== "worktable") return;
+        const tagName = event.target?.tagName;
+        const isTypingField = tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT";
+        const isUndo = (event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === "z";
+        if (isUndo) {
+          event.preventDefault();
+          undoEditorChange();
+          return;
+        }
+        if (isTypingField) return;
+        if (event.key === "Delete" || event.key === "Backspace") {
+          event.preventDefault();
+          deleteSelectedLayer();
+        }
+      });
+      window.addEventListener("hashchange", syncRouteToView);
+    }
+
+    bindEvents();
+    els.appShell.dataset.view = state.currentView;
+    renderMatrix();
+    renderOutput();
+    syncRouteToView();
+  </script>
+</body>
+</html>
