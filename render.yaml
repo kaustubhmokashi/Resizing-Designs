@@ -8,5 +8,7 @@ services:
     envVars:
       - key: OPENROUTER_API_KEY
         sync: false
-      - key: OPENROUTER_MODEL
+      - key: OPENROUTER_ANALYZE_MODEL
+        value: qwen/qwen2.5-vl-32b-instruct:free
+      - key: OPENROUTER_LAYOUT_MODEL
         value: openrouter/free

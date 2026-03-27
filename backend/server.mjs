@@ -10,7 +10,9 @@ import { analyzeSchema, layoutSchema } from "./schemas.mjs";
 const rootDir = normalize(join(fileURLToPath(new URL("..", import.meta.url))));
 const port = Number(process.env.PORT || 3000);
 const openRouterApiKey = process.env.OPENROUTER_API_KEY || "";
-const openRouterModel = process.env.OPENROUTER_MODEL || "openrouter/free";
+const openRouterAnalyzeModel =
+  process.env.OPENROUTER_ANALYZE_MODEL || "qwen/qwen2.5-vl-32b-instruct:free";
+const openRouterLayoutModel = process.env.OPENROUTER_LAYOUT_MODEL || process.env.OPENROUTER_MODEL || "openrouter/free";
 const assets = new Map();
 
 const contentTypes = {
@@ -73,7 +75,7 @@ function parseJsonText(rawText) {
   }
 }
 
-async function createOpenRouterCompletion({ messages, schema, model = openRouterModel }) {
+async function createOpenRouterCompletion({ messages, schema, model }) {
   if (!openRouterApiKey) {
     throw new Error("Missing OPENROUTER_API_KEY");
   }
@@ -227,6 +229,7 @@ function normalizeLayoutsResponse(raw, asset, targets) {
 
 async function analyzeWithOpenRouter({ imageUrl, sourceName }) {
   const response = await createOpenRouterCompletion({
+    model: openRouterAnalyzeModel,
     schema: analyzeSchema,
     messages: [
       {
@@ -261,6 +264,7 @@ async function generateLayoutsWithOpenRouter({ assetId, targets }) {
   if (!asset) throw new Error("Unknown assetId");
 
   const response = await createOpenRouterCompletion({
+    model: openRouterLayoutModel,
     schema: layoutSchema,
     messages: [
       {
